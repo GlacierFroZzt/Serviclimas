@@ -562,7 +562,7 @@ export function QuoteWizard({
             maxLength={240}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="Ej. Av. Álvaro Obregón #450, Col. Centro"
+            placeholder="Ej. Calle Juárez #120, Col. Centro, Santiago, N.L."
             className="input-oscuro w-full text-sm"
           />
           {state.fieldErrors?.address?.[0] && (
@@ -605,7 +605,7 @@ export function QuoteWizard({
                       void handleSearchAddress();
                     }
                   }}
-                  placeholder="Buscar calle o colonia en el mapa (ej. Tres Ríos Culiacán)"
+                  placeholder="Buscar calle o colonia en el mapa (ej. El Cercado Santiago, Allende o Monterrey)"
                   className="input-oscuro w-full pl-9 text-xs"
                 />
               </div>

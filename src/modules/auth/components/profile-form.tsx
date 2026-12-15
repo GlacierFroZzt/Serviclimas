@@ -111,7 +111,7 @@ export function ProfileForm({ initial }: ProfileFormProps) {
             name="phone"
             type="tel"
             defaultValue={initial.phone}
-            placeholder="6671234567"
+            placeholder="8112345678"
             className="input-oscuro w-full text-sm"
           />
           {state.fieldErrors?.phone?.[0] && (
@@ -186,7 +186,7 @@ export function ProfileForm({ initial }: ProfileFormProps) {
           name="defaultAddress"
           type="text"
           defaultValue={initial.defaultAddress ?? ""}
-          placeholder="Ej. Blvd. Pedro Infante #124, Col. Desarrollo Urbano"
+          placeholder="Ej. Carr. Nacional Km 248, El Cercado, Santiago, N.L."
           className="input-oscuro w-full text-sm"
         />
       </div>

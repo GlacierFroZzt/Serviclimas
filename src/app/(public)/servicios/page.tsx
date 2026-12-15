@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Calculator, Clock, Wrench } from "lucide-react";
+import { BRAND_COVERAGE_AREAS } from "@/core/config/constants";
 import { formatMxn } from "@/core/utils/format";
 import { getActivePricingCatalog } from "@/modules/pricing/service";
 import { getBusinessSettings } from "@/modules/settings/service";
@@ -71,11 +72,14 @@ export default async function ServiciosPage() {
         ))}
       </div>
 
-      <div className="rounded-xl border border-[#27272a] bg-[#16161a]/70 p-6 text-center text-xs text-zinc-400">
+      <div className="space-y-1.5 rounded-xl border border-[#27272a] bg-[#16161a]/70 p-6 text-center text-xs text-zinc-400">
+        <p className="font-semibold text-zinc-200">
+          Cobertura en {BRAND_COVERAGE_AREAS}.
+        </p>
         <p>
           Radio de traslado sin recargo:{" "}
           <strong className="text-white">{business.freeRadiusKm} km</strong> desde
-          nuestra base. Cobertura estándar hasta{" "}
+          nuestra base en {business.city}. Cobertura estándar hasta{" "}
           <strong className="text-white">{business.maxCoverageKm} km</strong> (
           {formatMxn(business.extraKmRateMxn)} por km adicional).
         </p>

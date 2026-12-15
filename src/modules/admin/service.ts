@@ -5,7 +5,7 @@ import {
   type OrderStatus,
 } from "@/core/config/constants";
 import { getDb } from "@/core/db";
-import { todayInMazatlanIso } from "@/core/utils/format";
+import { todayInLocalIso } from "@/core/utils/format";
 import { users } from "@/modules/auth/schema";
 import { orders } from "@/modules/orders/schema";
 import { countPendingPayments } from "@/modules/payments/service";
@@ -14,7 +14,7 @@ import { countPendingReviews } from "@/modules/reviews/service";
 
 export async function getAdminDashboardData() {
   const db = getDb();
-  const todayIso = todayInMazatlanIso();
+  const todayIso = todayInLocalIso();
 
   const [metricsRow, activeOrders, pendingReviews, pendingPayments] =
     await Promise.all([

@@ -9,6 +9,7 @@ import {
   MessageCircle,
   ShieldCheck,
 } from "lucide-react";
+import { BRAND_COVERAGE_AREAS } from "@/core/config/constants";
 import { formatMxn } from "@/core/utils/format";
 import {
   getProductBySlug,
@@ -144,7 +145,7 @@ export default async function ProductoDetallePage({
               </div>
               <div className="rounded-lg border border-[#27272a] bg-[#0c0c0e] p-3">
                 <span className="block text-[10px] font-bold uppercase text-zinc-500">
-                  Área sugerida (Sin.)
+                  Área sugerida (N.L.)
                 </span>
                 <span className="mt-0.5 block text-xs font-bold text-white">
                   Hasta ~{suggestedAreaMax} m²
@@ -165,7 +166,7 @@ export default async function ProductoDetallePage({
             <ul className="space-y-1.5 pt-2 text-xs text-zinc-400">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Disponible para entrega e instalación en {business.city}.</span>
+                <span>Disponible para entrega e instalación en {BRAND_COVERAGE_AREAS}.</span>
               </li>
               <li className="flex items-center gap-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-red-400" />

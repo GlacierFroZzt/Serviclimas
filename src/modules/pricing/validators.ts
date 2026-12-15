@@ -45,7 +45,7 @@ export const createCouponSchema = z
       .string()
       .trim()
       .optional()
-      .transform((v) => (v && v.length > 0 ? new Date(`${v}T23:59:59-07:00`) : null))
+      .transform((v) => (v && v.length > 0 ? new Date(`${v}T23:59:59-06:00`) : null))
       .refine((v) => v === null || !Number.isNaN(v.getTime()), "Fecha inválida"),
   })
   .refine((d) => d.discountType !== "percent" || d.value <= 80, {

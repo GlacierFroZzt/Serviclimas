@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_BUSINESS_SETTINGS } from "./defaults";
 
 const optionalUrl = z
   .string()
@@ -25,10 +26,10 @@ export const updateBusinessSettingsSchema = z.object({
   businessHours: z.string().trim().min(4, "Mínimo 4 caracteres").max(120),
   instagramUrl: optionalUrl.default(""),
   facebookUrl: optionalUrl.default(""),
-  baseLat: z.coerce.number().min(-90).max(90).default(24.8053),
-  baseLng: z.coerce.number().min(-180).max(180).default(-107.3944),
-  freeRadiusKm: z.coerce.number().min(0).max(200).default(12),
-  maxCoverageKm: z.coerce.number().min(1).max(500).default(40),
+  baseLat: z.coerce.number().min(-90).max(90).default(DEFAULT_BUSINESS_SETTINGS.baseLat),
+  baseLng: z.coerce.number().min(-180).max(180).default(DEFAULT_BUSINESS_SETTINGS.baseLng),
+  freeRadiusKm: z.coerce.number().min(0).max(200).default(DEFAULT_BUSINESS_SETTINGS.freeRadiusKm),
+  maxCoverageKm: z.coerce.number().min(1).max(500).default(DEFAULT_BUSINESS_SETTINGS.maxCoverageKm),
   extraKmRateMxn: z.coerce.number().min(0).max(1000).default(25),
   b2bDiscountPercent: z.coerce.number().min(0).max(50).default(5),
   volumeDiscountMinQty: z.coerce.number().int().min(2).max(50).default(3),

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown, HelpCircle } from "lucide-react";
+import { BRAND_COVERAGE_AREAS } from "@/core/config/constants";
 import { formatMxn } from "@/core/utils/format";
 import { getBusinessSettings } from "@/modules/settings/service";
 
@@ -26,7 +27,7 @@ export default async function FaqPage() {
     },
     {
       q: "¿Cuál es la zona de cobertura y el costo de traslado?",
-      a: `Atendemos en ${business.city} y alrededores. Los traslados dentro de un radio de ${business.freeRadiusKm} km desde nuestra base no tienen cargo adicional. Fuera de ese radio se suma ${formatMxn(business.extraKmRateMxn)} por km extra (cobertura estándar hasta ${business.maxCoverageKm} km).`,
+      a: `Atendemos desde ${business.city} con cobertura en ${BRAND_COVERAGE_AREAS}. Los traslados dentro de un radio de ${business.freeRadiusKm} km desde nuestra base no tienen cargo adicional. Fuera de ese radio se suma ${formatMxn(business.extraKmRateMxn)} por km extra (cobertura estándar hasta ${business.maxCoverageKm} km).`,
     },
     {
       q: "¿Qué horarios de atención manejan?",
@@ -34,7 +35,7 @@ export default async function FaqPage() {
     },
     {
       q: "¿Cada cuánto tiempo debo darle mantenimiento a mi aire?",
-      a: "Por el calor y polvo de Sinaloa recomendamos mantenimiento preventivo cada 6 meses (idealmente antes de iniciar el verano y al terminar la temporada fuerte). Así evitas fugas de agua, malos olores y aumentos en tu recibo de CFE.",
+      a: "Por el calor y polvo de Nuevo León recomendamos mantenimiento preventivo cada 6 meses (idealmente antes de iniciar el verano y al terminar la temporada fuerte). Así evitas fugas de agua, malos olores y aumentos en tu recibo de CFE.",
     },
     {
       q: "¿Tienen descuentos para negocios o varios equipos?",

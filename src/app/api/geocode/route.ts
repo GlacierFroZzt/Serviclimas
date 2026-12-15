@@ -8,8 +8,8 @@ const NOMINATIM_HEADERS = {
   "Accept-Language": "es-MX,es;q=0.9",
 };
 
-// Caja aproximada de Sinaloa centro (Culiacán / Navolato) para priorizar resultados
-const CULIACAN_VIEWBOX = "-108.1,25.2,-106.8,24.3";
+// Caja aproximada de Nuevo León (AMM, Santiago, Allende y Montemorelos) para priorizar resultados
+const NUEVO_LEON_VIEWBOX = "-100.75,26.05,-99.55,25.05";
 
 export async function GET(req: Request) {
   const rl = await checkRateLimit("geocode");
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
       target.searchParams.set("addressdetails", "1");
       target.searchParams.set("limit", "5");
       target.searchParams.set("countrycodes", "mx");
-      target.searchParams.set("viewbox", CULIACAN_VIEWBOX);
+      target.searchParams.set("viewbox", NUEVO_LEON_VIEWBOX);
 
       const res = await fetch(target.toString(), {
         headers: NOMINATIM_HEADERS,

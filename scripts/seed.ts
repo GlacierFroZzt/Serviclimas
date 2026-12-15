@@ -331,7 +331,7 @@ async function seed() {
         authorName: "María José L.",
         rating: 5,
         comment:
-          "La cotización fue justa, clara desde el inicio y rápida. Muy recomendados en Culiacán.",
+          "La cotización fue justa, clara desde el inicio y rápida. Muy recomendados en Santiago, N.L.",
         status: "approved",
         isVerified: true,
         createdAt: new Date(now - 50 * day),

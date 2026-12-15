@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/core/security/guards";
 import { logger } from "@/core/observability/logger";
 import { recordAuditLog } from "@/modules/admin/audit";
+import { DEFAULT_BUSINESS_SETTINGS } from "./defaults";
 import { saveBusinessSettings, getBusinessSettings } from "./service";
 import { updateBusinessSettingsSchema } from "./validators";
 
@@ -28,10 +29,12 @@ export async function updateBusinessSettingsAction(
     businessHours: String(formData.get("businessHours") ?? ""),
     instagramUrl: String(formData.get("instagramUrl") ?? ""),
     facebookUrl: String(formData.get("facebookUrl") ?? ""),
-    baseLat: formData.get("baseLat") ?? 24.8053,
-    baseLng: formData.get("baseLng") ?? -107.3944,
-    freeRadiusKm: formData.get("freeRadiusKm") ?? 12,
-    maxCoverageKm: formData.get("maxCoverageKm") ?? 40,
+    baseLat: formData.get("baseLat") ?? DEFAULT_BUSINESS_SETTINGS.baseLat,
+    baseLng: formData.get("baseLng") ?? DEFAULT_BUSINESS_SETTINGS.baseLng,
+    freeRadiusKm:
+      formData.get("freeRadiusKm") ?? DEFAULT_BUSINESS_SETTINGS.freeRadiusKm,
+    maxCoverageKm:
+      formData.get("maxCoverageKm") ?? DEFAULT_BUSINESS_SETTINGS.maxCoverageKm,
     extraKmRateMxn: formData.get("extraKmRateMxn") ?? 25,
     b2bDiscountPercent: formData.get("b2bDiscountPercent") ?? 5,
     volumeDiscountMinQty: formData.get("volumeDiscountMinQty") ?? 3,

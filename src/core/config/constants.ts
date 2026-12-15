@@ -1,10 +1,12 @@
 export const BRAND_NAME = "SERVICLIMAS";
-export const BRAND_CITY = "Culiacán, Sinaloa";
-export const BRAND_TIMEZONE = "America/Mazatlan";
+export const BRAND_CITY = "Santiago, Nuevo León";
+export const BRAND_COVERAGE_AREAS =
+  "Santiago, Allende, Montemorelos y el Área Metropolitana de Monterrey";
+export const BRAND_TIMEZONE = "America/Monterrey";
 
-export const CULIACAN_CENTER = {
-  lat: 24.8053,
-  lng: -107.3944,
+export const BASE_CENTER = {
+  lat: 25.4265,
+  lng: -100.1518,
 } as const;
 
 export const USER_ROLES = ["particular", "empresa", "tecnico", "admin"] as const;

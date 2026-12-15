@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Calculadora de BTU",
   description:
-    "Calcula cuántos BTU y toneladas necesita tu recámara, sala o negocio calibrado al calor de Sinaloa.",
+    "Calcula cuántos BTU y toneladas necesita tu recámara, sala o negocio calibrado al calor de Nuevo León.",
 };
 
 export default async function CalculadoraBtuPage() {
@@ -20,7 +20,7 @@ export default async function CalculadoraBtuPage() {
           Calculadora de <span className="text-[#dc2626]">BTU</span>
         </h1>
         <p className="text-xs leading-relaxed text-zinc-400 sm:text-sm">
-          Ajustada a las temperaturas reales de Culiacán y Sinaloa para evitar
+          Ajustada a las temperaturas reales de Santiago, Monterrey y Nuevo León para evitar
           que tu equipo trabaje forzado o consuma luz de más.
         </p>
       </div>

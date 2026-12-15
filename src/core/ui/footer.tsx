@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, MessageCircle } from "lucide-react";
+import { BRAND_COVERAGE_AREAS } from "@/core/config/constants";
 import { buildDirectWhatsAppUrl } from "@/modules/notifications/whatsapp";
 import { getBusinessSettings } from "@/modules/settings/service";
 
@@ -26,8 +27,9 @@ export async function PublicFooter() {
               )}
             </span>
             <p className="max-w-xs text-xs leading-relaxed text-zinc-400">
-              Venta, instalación y servicio profesional de aire acondicionado en{" "}
-              {business.city}. Cotización transparente con ubicación GPS.
+              Venta, instalación y servicio profesional de aire acondicionado desde{" "}
+              {business.city}, con cobertura en {BRAND_COVERAGE_AREAS}. Cotización
+              transparente con ubicación GPS.
             </p>
           </div>
 

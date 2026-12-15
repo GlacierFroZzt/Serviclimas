@@ -20,8 +20,8 @@ export interface BtuResult {
   notes: string[];
 }
 
-// Clima cálido extremo de Sinaloa (Culiacán alcanza >40 °C en verano).
-const BASE_BTU_PER_M2_SINALOA = 750;
+// Clima cálido extremo de Nuevo León (veranos >40 °C en Santiago, AMM y Región Citrícola).
+const BASE_BTU_PER_M2_NL = 750;
 const STANDARD_HEIGHT_M = 2.7;
 
 const SUN_MULTIPLIER: Record<SunExposure, number> = {
@@ -43,7 +43,7 @@ const STANDARD_TONNAGES = [
   { tonnage: 3.0, btu: 36000 },
 ] as const;
 
-export function calculateSinaloaBtu(input: BtuInput): BtuResult {
+export function calculateNuevoLeonBtu(input: BtuInput): BtuResult {
   const length = Math.max(1, Math.min(30, input.lengthM));
   const width = Math.max(1, Math.min(30, input.widthM));
   const height = Math.max(2, Math.min(8, input.heightM));
@@ -53,7 +53,7 @@ export function calculateSinaloaBtu(input: BtuInput): BtuResult {
   const areaM2 = Math.round(length * width * 10) / 10;
   const heightFactor = height > STANDARD_HEIGHT_M ? height / STANDARD_HEIGHT_M : 1;
 
-  let btu = areaM2 * BASE_BTU_PER_M2_SINALOA * heightFactor;
+  let btu = areaM2 * BASE_BTU_PER_M2_NL * heightFactor;
   btu *= SUN_MULTIPLIER[input.sunExposure];
   btu *= ROOF_MULTIPLIER[input.roofType];
 

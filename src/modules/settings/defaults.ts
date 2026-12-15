@@ -1,3 +1,5 @@
+import { BASE_CENTER, BRAND_CITY } from "@/core/config/constants";
+
 export interface BusinessSettings {
   businessName: string;
   city: string;
@@ -25,17 +27,17 @@ export interface BusinessSettings {
 
 export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   businessName: "SERVICLIMAS",
-  city: "Culiacán, Sinaloa",
-  whatsappPhone: "526670000000",
+  city: BRAND_CITY,
+  whatsappPhone: "528100000000",
   contactEmail: "contacto@serviclimas.mx",
-  baseAddress: "Culiacán Rosales, Sinaloa, México",
+  baseAddress: "Santiago, Nuevo León, México",
   businessHours: "Lunes a Sábado · 8:00 a 19:00 h",
   instagramUrl: "",
   facebookUrl: "",
-  baseLat: 24.8053,
-  baseLng: -107.3944,
-  freeRadiusKm: 12,
-  maxCoverageKm: 40,
+  baseLat: BASE_CENTER.lat,
+  baseLng: BASE_CENTER.lng,
+  freeRadiusKm: 15,
+  maxCoverageKm: 70,
   extraKmRateMxn: 25,
   b2bDiscountPercent: 5,
   volumeDiscountMinQty: 3,

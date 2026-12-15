@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { calculateSinaloaBtu } from "./calculator";
+import { calculateNuevoLeonBtu } from "./calculator";
 
-describe("calculateSinaloaBtu", () => {
+describe("calculateNuevoLeonBtu", () => {
   it("recomienda 1 Ton para recámara estándar de 12 m² en planta intermedia", () => {
-    const res = calculateSinaloaBtu({
+    const res = calculateNuevoLeonBtu({
       lengthM: 4,
       widthM: 3,
       heightM: 2.6,
@@ -18,7 +18,7 @@ describe("calculateSinaloaBtu", () => {
   });
 
   it("sube capacidad por techo directo, sol fuerte y área de sala", () => {
-    const res = calculateSinaloaBtu({
+    const res = calculateNuevoLeonBtu({
       lengthM: 5,
       widthM: 4,
       heightM: 3.0,

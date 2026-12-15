@@ -88,7 +88,7 @@ export function buildGoogleMapsUrl(lat: number, lng: number): string {
   )}`;
 }
 
-export function todayInMazatlanIso(): string {
+export function todayInLocalIso(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: BRAND_TIMEZONE,
     year: "numeric",

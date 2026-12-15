@@ -75,7 +75,7 @@ export function SettingsForm({ initial }: { initial: BusinessSettings }) {
             name="whatsappPhone"
             required
             defaultValue={initial.whatsappPhone}
-            placeholder="526671234567"
+            placeholder="528112345678"
             className="input-oscuro w-full font-mono text-sm"
           />
           <p className="mt-1 text-[10px] text-zinc-500">

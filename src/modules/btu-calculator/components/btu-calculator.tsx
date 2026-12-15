@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Calculator, Flame, Info, Sun, ThermometerSnowflake } from "lucide-react";
 import { formatMxn } from "@/core/utils/format";
 import {
-  calculateSinaloaBtu,
+  calculateNuevoLeonBtu,
   type RoofType,
   type SunExposure,
 } from "@/modules/btu-calculator/calculator";
@@ -24,7 +24,7 @@ export function BtuCalculator({ products }: { products: ProductDto[] }) {
 
   const result = useMemo(
     () =>
-      calculateSinaloaBtu({
+      calculateNuevoLeonBtu({
         lengthM,
         widthM,
         heightM,
@@ -178,7 +178,7 @@ export function BtuCalculator({ products }: { products: ProductDto[] }) {
           <div className="space-y-4">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-red-900 bg-red-950/60 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-red-400">
               <ThermometerSnowflake className="h-3.5 w-3.5" />
-              Calibrado para clima de Sinaloa
+              Calibrado para clima de Nuevo León
             </span>
 
             <div>

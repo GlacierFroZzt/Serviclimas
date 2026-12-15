@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Catálogo de Equipos",
   description:
-    "Explora nuestros minisplits y aires acondicionados en Culiacán. Filtra por marca, tonelaje, voltaje y tecnología Inverter.",
+    "Explora nuestros minisplits y aires acondicionados en Santiago, Allende, Montemorelos y el Área Metropolitana de Monterrey, N.L. Filtra por marca, tonelaje, voltaje y tecnología Inverter.",
 };
 
 export default async function CatalogoPage({

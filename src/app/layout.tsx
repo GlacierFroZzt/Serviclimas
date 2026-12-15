@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | SERVICLIMAS",
   },
   description:
-    "Cotiza en línea la instalación y compra de tu minisplit en Culiacán, Sinaloa. Ubicación GPS, precios transparentes y atención profesional.",
+    "Cotiza en línea la instalación y compra de tu minisplit en Santiago, Allende, Montemorelos y el Área Metropolitana de Monterrey, N.L. Ubicación GPS, precios transparentes y atención profesional.",
 };
 
 const clerkAppearance = {
