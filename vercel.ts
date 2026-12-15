@@ -1,0 +1,48 @@
+import type { VercelConfig } from "@vercel/config/v1";
+
+export const config: VercelConfig = {
+  framework: "nextjs",
+  regions: ["pdx1"],
+  redirects: [
+    { source: "/index.php", destination: "/", permanent: true },
+    { source: "/login.php", destination: "/login", permanent: true },
+    { source: "/registro.php", destination: "/registro", permanent: true },
+    { source: "/perfil.php", destination: "/perfil", permanent: true },
+    { source: "/cotizador.php", destination: "/cotizador", permanent: true },
+    { source: "/detalle_orden.php", destination: "/perfil", permanent: false },
+    {
+      source: "/todas_las_rese%C3%B1as.php",
+      destination: "/resenas",
+      permanent: true,
+    },
+    {
+      source: "/admin_login.php",
+      destination: "/login?redirect_url=/admin",
+      permanent: false,
+    },
+    { source: "/admin_dashboard.php", destination: "/admin", permanent: false },
+    {
+      source: "/admin_editar.php",
+      destination: "/admin/ordenes",
+      permanent: false,
+    },
+  ],
+  headers: [
+    {
+      source: "/(.*)",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        {
+          key: "Permissions-Policy",
+          value: "camera=(), microphone=(), geolocation=(self)",
+        },
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains; preload",
+        },
+      ],
+    },
+  ],
+};

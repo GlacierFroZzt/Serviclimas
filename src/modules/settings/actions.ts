@@ -1,0 +1,69 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/core/security/guards";
+import { logger } from "@/core/observability/logger";
+import { recordAuditLog } from "@/modules/admin/audit";
+import { saveBusinessSettings, getBusinessSettings } from "./service";
+import { updateBusinessSettingsSchema } from "./validators";
+
+export interface SettingsActionState {
+  status: "idle" | "success" | "error";
+  message?: string;
+  fieldErrors?: Record<string, string[]>;
+}
+
+export async function updateBusinessSettingsAction(
+  _prev: SettingsActionState,
+  formData: FormData
+): Promise<SettingsActionState> {
+  const admin = await requireAdmin();
+
+  const parsed = updateBusinessSettingsSchema.safeParse({
+    businessName: String(formData.get("businessName") ?? ""),
+    city: String(formData.get("city") ?? ""),
+    whatsappPhone: String(formData.get("whatsappPhone") ?? ""),
+    contactEmail: String(formData.get("contactEmail") ?? ""),
+    baseAddress: String(formData.get("baseAddress") ?? ""),
+    businessHours: String(formData.get("businessHours") ?? ""),
+    instagramUrl: String(formData.get("instagramUrl") ?? ""),
+    facebookUrl: String(formData.get("facebookUrl") ?? ""),
+  });
+
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Revisa los campos marcados antes de guardar.",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    const previous = await getBusinessSettings();
+    await saveBusinessSettings(parsed.data);
+    await recordAuditLog({
+      actorId: admin.id,
+      action: "settings.updated",
+      entity: "settings",
+      entityId: "business",
+      diff: { before: previous, after: parsed.data },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin/configuracion");
+    revalidatePath("/ordenes", "layout");
+    revalidatePath("/privacidad");
+    revalidatePath("/terminos");
+
+    return {
+      status: "success",
+      message: "Configuración del negocio actualizada correctamente.",
+    };
+  } catch (err) {
+    logger.error("settings_update_failed", err, { adminId: admin.id });
+    return {
+      status: "error",
+      message: "No se pudo guardar la configuración. Intenta nuevamente.",
+    };
+  }
+}

@@ -1,0 +1,2 @@
+El archivo db.php original contenía credenciales de MySQL (Clever Cloud) en texto plano y fue eliminado al migrar a Vercel + Neon Postgres.
+Rota la contraseña en Clever Cloud y, si deseas migrar datos antiguos, ejecuta `pnpm db:migrate-mysql` pasando `LEGACY_MYSQL_URL` únicamente por variable de entorno local.

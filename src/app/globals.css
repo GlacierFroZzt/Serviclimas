@@ -1,0 +1,176 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme inline {
+  --color-background: #0c0c0e;
+  --color-surface: #16161a;
+  --color-surface-elevated: #1c1c22;
+  --color-border-subtle: #27272a;
+  --color-foreground: #f4f4f5;
+  --color-brand: #dc2626;
+  --color-brand-hover: #b91c1c;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0c0c0e;
+  color-scheme: dark;
+}
+
+body {
+  background-color: #0c0c0e;
+  color: #f4f4f5;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.glow-bg {
+  position: fixed;
+  top: -12%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 100vw);
+  height: 440px;
+  background: radial-gradient(
+    circle,
+    rgba(220, 38, 38, 0.11) 0%,
+    rgba(12, 12, 14, 0) 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.label-formulario {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a1a1aa;
+}
+
+.input-oscuro {
+  background-color: #111115;
+  color: #f4f4f5;
+  border: 1px solid #27272a;
+  border-radius: 0.5rem;
+  padding: 0.7rem 0.95rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  outline: none;
+}
+
+.input-oscuro:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+  background-color: #0c0c0e;
+}
+
+.input-oscuro::placeholder {
+  color: #52525b;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) sepia(1) saturate(4) hue-rotate(330deg);
+  cursor: pointer;
+}
+
+.btn-rojo-premium {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: #ffffff;
+  border: 1px solid #ef4444;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-rojo-premium::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -140%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-24deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.btn-rojo-premium:hover:not(:disabled) {
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(220, 38, 38, 0.35);
+}
+
+.btn-rojo-premium:hover:not(:disabled)::before {
+  left: 150%;
+}
+
+.btn-rojo-premium:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-rojo-premium:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Dark Leaflet map styling */
+.leaflet-container {
+  font-family: inherit;
+  background-color: #111115;
+  z-index: 1;
+}
+
+.leaflet-tile-pane {
+  filter: brightness(0.62) contrast(1.18) saturate(0.75) invert(1) hue-rotate(180deg);
+}
+
+.serviclimas-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.serviclimas-pin {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #dc2626;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+  animation: pulso-radar 1.7s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes pulso-radar {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+/* Hide scrollbars on horizontal review rail */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
