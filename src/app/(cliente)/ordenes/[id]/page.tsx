@@ -4,9 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
+  Clock,
+  FileDown,
   MapPin,
   MessageCircle,
-  Clock,
 } from "lucide-react";
 import {
   ORDER_STATUS_META,
@@ -23,6 +24,7 @@ import {
 } from "@/core/utils/format";
 import { buildOrderWhatsAppUrl } from "@/modules/notifications/whatsapp";
 import { CancelOrderForm } from "@/modules/orders/components/cancel-order-form";
+import { CopyTrackingButton } from "@/modules/orders/components/copy-tracking-button";
 import { getOrderDetail } from "@/modules/orders/service";
 import { canClientCancelOrder } from "@/modules/orders/state-machine";
 import { getBusinessSettings } from "@/modules/settings/service";
@@ -96,10 +98,35 @@ export default async function DetalleOrdenPage({
           </h1>
           <p className="mt-0.5 text-[11px] text-zinc-500">
             Generado el {formatDateTime(order.createdAt)} · {serviceName}
+            {order.unitQuantity > 1 ? ` (×${order.unitQuantity})` : ""}
+            {order.couponCode ? ` · Cupón ${order.couponCode}` : ""}
           </p>
         </div>
         <OrderStatusBadge status={order.status} />
       </div>
+
+      {/* Action bar: PDF & public tracking */}
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={`/api/orders/${order.id}/pdf`}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-[11px] font-bold text-zinc-200 transition hover:border-[#dc2626] hover:text-white"
+        >
+          <FileDown className="h-3.5 w-3.5 text-[#dc2626]" />
+          <span>Descargar cotización PDF</span>
+        </a>
+        <CopyTrackingButton token={order.trackingToken} />
+        {order.distanceKm && (
+          <span className="rounded-lg border border-zinc-800 bg-[#16161a] px-3 py-2 font-mono text-[10px] text-zinc-400">
+            Distancia: {order.distanceKm} km
+          </span>
+        )}
+      </div>
+
+      {order.siteSpecs.faultSymptom && (
+        <div className="rounded-xl border border-amber-900/60 bg-amber-950/30 px-4 py-3 text-xs text-amber-200">
+          <strong>Síntoma reportado:</strong> {order.siteSpecs.faultSymptom}
+        </div>
+      )}
 
       {/* Scheduled date */}
       {order.scheduledDate && (

@@ -1,7 +1,13 @@
 import { z } from "zod";
 
+const extraEntrySchema = z.object({
+  code: z.string().trim().min(1).max(60),
+  quantity: z.coerce.number().int().min(1).max(50),
+});
+
 export const createQuoteSchema = z.object({
   serviceTypeId: z.string().uuid("Selecciona un tipo de servicio válido"),
+  unitQuantity: z.coerce.number().int().min(1).max(20).default(1),
   productId: z
     .string()
     .trim()
@@ -17,6 +23,27 @@ export const createQuoteSchema = z.object({
     .trim()
     .min(1, "Selecciona la preparación eléctrica"),
   mountCode: z.string().trim().min(1, "Selecciona la ubicación del condensador"),
+  faultSymptom: z.string().trim().max(120).optional().default(""),
+  couponCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .max(30)
+    .optional()
+    .default(""),
+  extrasJson: z
+    .string()
+    .optional()
+    .default("[]")
+    .transform((raw) => {
+      try {
+        const parsed = JSON.parse(raw);
+        const res = z.array(extraEntrySchema).safeParse(parsed);
+        return res.success ? res.data : [];
+      } catch {
+        return [];
+      }
+    }),
   address: z
     .string()
     .trim()

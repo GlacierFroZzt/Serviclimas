@@ -11,9 +11,11 @@ const isProtectedRoute = createRouteMatcher([
   "/ordenes(.*)",
   "/admin(.*)",
   "/api/private(.*)",
+  "/api/admin(.*)",
+  "/api/orders(.*)",
 ]);
 
-const isPublicBypassRoute = createRouteMatcher(["/api/health"]);
+const isPublicBypassRoute = createRouteMatcher(["/api/health", "/api/geocode"]);
 
 const withClerk = clerkMiddleware(async (auth, req) => {
   if (isProtectedRoute(req)) {

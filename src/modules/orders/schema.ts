@@ -18,7 +18,13 @@ import type {
 } from "@/core/config/constants";
 import { users } from "@/modules/auth/schema";
 import { products } from "@/modules/catalog/schema";
-import { serviceTypes } from "@/modules/pricing/schema";
+import { coupons, serviceTypes } from "@/modules/pricing/schema";
+
+export interface SelectedExtraSpec {
+  code: string;
+  label: string;
+  quantity: number;
+}
 
 export interface SiteSpecs {
   floorCode: string;
@@ -28,6 +34,10 @@ export interface SiteSpecs {
   mountCode: string;
   mountLabel: string;
   additionalNotes: string;
+  faultSymptom?: string;
+  distanceKm?: number;
+  outOfStandardCoverage?: boolean;
+  selectedExtras?: SelectedExtraSpec[];
 }
 
 export const orders = pgTable(
@@ -45,6 +55,11 @@ export const orders = pgTable(
     serviceTypeId: uuid("service_type_id")
       .notNull()
       .references(() => serviceTypes.id, { onDelete: "restrict" }),
+    couponId: uuid("coupon_id").references(() => coupons.id, {
+      onDelete: "set null",
+    }),
+    couponCode: text("coupon_code"),
+    unitQuantity: integer("unit_quantity").notNull().default(1),
     status: text("status").$type<OrderStatus>().notNull().default("pendiente"),
     paymentStatus: text("payment_status")
       .$type<PaymentStatus>()
@@ -53,6 +68,7 @@ export const orders = pgTable(
     address: text("address").notNull(),
     lat: doublePrecision("lat"),
     lng: doublePrecision("lng"),
+    distanceKm: numeric("distance_km", { precision: 6, scale: 2 }),
     siteSpecs: jsonb("site_specs").$type<SiteSpecs>().notNull(),
     productsSubtotalMxn: numeric("products_subtotal_mxn", {
       precision: 10,
@@ -133,7 +149,9 @@ export const orderStatusHistory = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [index("order_status_history_order_idx").on(table.orderId, table.createdAt)]
+  (table) => [
+    index("order_status_history_order_idx").on(table.orderId, table.createdAt),
+  ]
 );
 
 export type OrderRecord = typeof orders.$inferSelect;

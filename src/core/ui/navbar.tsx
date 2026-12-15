@@ -29,16 +29,25 @@ export async function PublicNavbar() {
           )}
         </Link>
 
-        <div className="hidden items-center gap-6 text-xs font-semibold text-zinc-300 md:flex">
-          <Link href="/#catalogo" className="transition hover:text-white">
-            Equipos
+        <div className="hidden items-center gap-5 text-xs font-semibold text-zinc-300 lg:flex">
+          <Link href="/catalogo" className="transition hover:text-white">
+            Catálogo
+          </Link>
+          <Link href="/servicios" className="transition hover:text-white">
+            Servicios
+          </Link>
+          <Link href="/calculadora-btu" className="transition hover:text-white">
+            Calculadora BTU
           </Link>
           <Link href="/resenas" className="transition hover:text-white">
             Reseñas
           </Link>
+          <Link href="/faq" className="transition hover:text-white">
+            FAQ
+          </Link>
           <Link
             href="/cotizador"
-            className="inline-flex items-center gap-1.5 text-zinc-200 transition hover:text-[#dc2626]"
+            className="inline-flex items-center gap-1.5 text-zinc-100 transition hover:text-[#dc2626]"
           >
             <Calculator className="h-3.5 w-3.5" />
             Cotizador

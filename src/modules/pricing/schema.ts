@@ -17,6 +17,8 @@ export type PricingRuleCategory =
   | "extra"
   | "b2b";
 
+export type CouponDiscountType = "fixed" | "percent";
+
 export const serviceTypes = pgTable("service_types", {
   id: uuid("id").defaultRandom().primaryKey(),
   slug: text("slug").notNull().unique(),
@@ -48,9 +50,36 @@ export const pricingRules = pgTable(
       .notNull(),
   },
   (table) => [
-    index("pricing_rules_category_idx").on(table.category, table.isActive, table.sortOrder),
+    index("pricing_rules_category_idx").on(
+      table.category,
+      table.isActive,
+      table.sortOrder
+    ),
   ]
+);
+
+export const coupons = pgTable(
+  "coupons",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: text("code").notNull().unique(),
+    description: text("description").notNull().default(""),
+    discountType: text("discount_type").$type<CouponDiscountType>().notNull(),
+    value: numeric("value", { precision: 10, scale: 2 }).notNull(),
+    minOrderMxn: numeric("min_order_mxn", { precision: 10, scale: 2 })
+      .notNull()
+      .default("0.00"),
+    maxUses: integer("max_uses"),
+    usedCount: integer("used_count").notNull().default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("coupons_active_idx").on(table.isActive, table.code)]
 );
 
 export type ServiceTypeRecord = typeof serviceTypes.$inferSelect;
 export type PricingRuleRecord = typeof pricingRules.$inferSelect;
+export type CouponRecord = typeof coupons.$inferSelect;

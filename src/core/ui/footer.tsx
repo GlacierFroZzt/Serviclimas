@@ -35,20 +35,40 @@ export async function PublicFooter() {
             <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-zinc-200">
               Navegación
             </h3>
-            <ul className="space-y-2">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
               <li>
                 <Link href="/" className="transition hover:text-white">
                   Inicio
                 </Link>
               </li>
               <li>
+                <Link href="/catalogo" className="transition hover:text-white">
+                  Catálogo
+                </Link>
+              </li>
+              <li>
+                <Link href="/servicios" className="transition hover:text-white">
+                  Servicios
+                </Link>
+              </li>
+              <li>
+                <Link href="/calculadora-btu" className="transition hover:text-white">
+                  Calculadora BTU
+                </Link>
+              </li>
+              <li>
                 <Link href="/cotizador" className="transition hover:text-white">
-                  Cotizador en línea
+                  Cotizador
                 </Link>
               </li>
               <li>
                 <Link href="/resenas" className="transition hover:text-white">
-                  Reseñas de clientes
+                  Reseñas
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="transition hover:text-white">
+                  Preguntas frecuentes
                 </Link>
               </li>
               <li>

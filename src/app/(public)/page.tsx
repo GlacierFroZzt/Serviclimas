@@ -30,6 +30,34 @@ export default async function HomePage() {
     <div className="mx-auto max-w-6xl space-y-20 px-4 py-10">
       <HeroCarousel products={products} city={business.city} />
 
+      {/* Quick navigation pills (great on mobile) */}
+      <section className="flex flex-wrap items-center justify-center gap-2.5">
+        <Link
+          href="/catalogo"
+          className="rounded-full border border-zinc-800 bg-[#16161a] px-4 py-2 text-xs font-bold text-zinc-200 transition hover:border-[#dc2626] hover:text-white"
+        >
+          Ver catálogo completo
+        </Link>
+        <Link
+          href="/servicios"
+          className="rounded-full border border-zinc-800 bg-[#16161a] px-4 py-2 text-xs font-bold text-zinc-200 transition hover:border-[#dc2626] hover:text-white"
+        >
+          Todos los servicios
+        </Link>
+        <Link
+          href="/calculadora-btu"
+          className="rounded-full border border-red-900/70 bg-red-950/30 px-4 py-2 text-xs font-bold text-red-300 transition hover:bg-red-900/50 hover:text-white"
+        >
+          Calculadora de BTU
+        </Link>
+        <Link
+          href="/faq"
+          className="rounded-full border border-zinc-800 bg-[#16161a] px-4 py-2 text-xs font-bold text-zinc-200 transition hover:border-zinc-600 hover:text-white"
+        >
+          Preguntas frecuentes
+        </Link>
+      </section>
+
       {/* Highlights strip */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-[#27272a] bg-[#16161a]/80 p-5">

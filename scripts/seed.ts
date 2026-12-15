@@ -55,6 +55,26 @@ async function seed() {
         isActive: true,
         sortOrder: 3,
       },
+      {
+        slug: "recarga-gas",
+        name: "Recarga de gas refrigerante",
+        description:
+          "Verificación de presiones, revisión de fugas visibles y reposición de gas R410A o R32 según equipo.",
+        basePriceMxn: "950.00",
+        estimatedMinutes: 75,
+        isActive: true,
+        sortOrder: 4,
+      },
+      {
+        slug: "desinstalacion-reubicacion",
+        name: "Desinstalación / reubicación",
+        description:
+          "Envasado seguro de refrigerante y retiro cuidadoso de evaporador y condensador listos para traslado.",
+        basePriceMxn: "800.00",
+        estimatedMinutes: 90,
+        isActive: true,
+        sortOrder: 5,
+      },
     ])
     .onConflictDoNothing({ target: serviceTypes.slug });
 
@@ -133,6 +153,38 @@ async function seed() {
         helperText: "Maniobra y fijación en losa superior.",
         amountMxn: "250.00",
         sortOrder: 3,
+      },
+      {
+        category: "extra",
+        code: "extra_tuberia_metro",
+        label: "Metro adicional de tubería de cobre aislada",
+        helperText: "Precio por metro adicional fuera del kit básico.",
+        amountMxn: "420.00",
+        sortOrder: 1,
+      },
+      {
+        category: "extra",
+        code: "extra_pastilla_termica",
+        label: "Pastilla termomagnética y caja",
+        helperText: "Protección eléctrica independiente (15A/20A/30A).",
+        amountMxn: "380.00",
+        sortOrder: 2,
+      },
+      {
+        category: "extra",
+        code: "extra_canaleta_metro",
+        label: "Metro de canaleta decorativa PVC",
+        helperText: "Protege y oculta la tubería exterior.",
+        amountMxn: "180.00",
+        sortOrder: 3,
+      },
+      {
+        category: "extra",
+        code: "extra_retiro_equipo",
+        label: "Retiro de equipo anterior descompuesto",
+        helperText: "Desmontaje antes de instalar el equipo nuevo.",
+        amountMxn: "350.00",
+        sortOrder: 4,
       },
     ])
     .onConflictDoNothing({ target: pricingRules.code });

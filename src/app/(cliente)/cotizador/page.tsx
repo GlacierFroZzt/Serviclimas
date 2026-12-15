@@ -5,6 +5,7 @@ import { requireUser } from "@/core/security/guards";
 import { listActiveProducts } from "@/modules/catalog/service";
 import { getActivePricingCatalog } from "@/modules/pricing/service";
 import { QuoteWizard } from "@/modules/quoting/components/quote-wizard";
+import { getBusinessSettings } from "@/modules/settings/service";
 
 export const dynamic = "force-dynamic";
 
@@ -15,17 +16,21 @@ export const metadata: Metadata = {
 export default async function CotizadorPage({
   searchParams,
 }: {
-  searchParams: Promise<{ equipo?: string }>;
+  searchParams: Promise<{ equipo?: string; servicio?: string }>;
 }) {
   const sp = await searchParams;
-  const [user, pricing, products] = await Promise.all([
+  const [user, pricing, products, business] = await Promise.all([
     requireUser("/login?redirect_url=/cotizador"),
     getActivePricingCatalog(),
     listActiveProducts(),
+    getBusinessSettings(),
   ]);
 
   const matchedProduct = sp.equipo
     ? products.find((p) => p.slug === sp.equipo)
+    : undefined;
+  const matchedService = sp.servicio
+    ? pricing.services.find((s) => s.slug === sp.servicio)
     : undefined;
 
   return (
@@ -40,13 +45,19 @@ export default async function CotizadorPage({
             Volver a mi perfil
           </Link>
           <h1 className="text-xl font-black uppercase tracking-tight text-white sm:text-2xl">
-            Cotizador de Instalación
+            Cotizador en Línea
           </h1>
           <p className="text-xs text-zinc-400">
-            Configura las condiciones técnicas de tu domicilio y calcula el total
-            estimado al instante.
+            Elige el servicio, cantidad de equipos, extras y ubicación GPS para
+            calcular el estimado en vivo.
           </p>
         </div>
+        <Link
+          href="/calculadora-btu"
+          className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-[11px] font-bold text-zinc-300 transition hover:border-[#dc2626] hover:text-white"
+        >
+          ¿Dudas con el tonelaje? Calculadora BTU →
+        </Link>
       </div>
 
       {pricing.services.length === 0 ? (
@@ -58,8 +69,20 @@ export default async function CotizadorPage({
         <QuoteWizard
           pricing={pricing}
           products={products}
+          initialServiceId={matchedService?.id ?? ""}
           initialProductId={matchedProduct?.id ?? ""}
           defaultAddress={user.defaultAddress ?? ""}
+          coveragePolicy={{
+            baseLat: business.baseLat,
+            baseLng: business.baseLng,
+            freeRadiusKm: business.freeRadiusKm,
+            maxCoverageKm: business.maxCoverageKm,
+            extraKmRateMxn: business.extraKmRateMxn,
+          }}
+          isBusinessCustomer={user.role === "empresa"}
+          b2bDiscountPercent={business.b2bDiscountPercent}
+          volumeDiscountMinQty={business.volumeDiscountMinQty}
+          volumeDiscountPercent={business.volumeDiscountPercent}
         />
       )}
     </div>

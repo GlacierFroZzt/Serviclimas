@@ -28,6 +28,14 @@ export async function updateBusinessSettingsAction(
     businessHours: String(formData.get("businessHours") ?? ""),
     instagramUrl: String(formData.get("instagramUrl") ?? ""),
     facebookUrl: String(formData.get("facebookUrl") ?? ""),
+    baseLat: formData.get("baseLat") ?? 24.8053,
+    baseLng: formData.get("baseLng") ?? -107.3944,
+    freeRadiusKm: formData.get("freeRadiusKm") ?? 12,
+    maxCoverageKm: formData.get("maxCoverageKm") ?? 40,
+    extraKmRateMxn: formData.get("extraKmRateMxn") ?? 25,
+    b2bDiscountPercent: formData.get("b2bDiscountPercent") ?? 5,
+    volumeDiscountMinQty: formData.get("volumeDiscountMinQty") ?? 3,
+    volumeDiscountPercent: formData.get("volumeDiscountPercent") ?? 10,
   });
 
   if (!parsed.success) {

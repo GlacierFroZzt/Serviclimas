@@ -163,6 +163,136 @@ export function SettingsForm({ initial }: { initial: BusinessSettings }) {
         </div>
       </div>
 
+      <div className="space-y-4 border-t border-[#27272a] pt-5">
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-zinc-300">
+          Cobertura y recargo por distancia
+        </h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="set-lat" className="label-formulario mb-1.5">
+              Latitud base (taller/oficina)
+            </label>
+            <input
+              id="set-lat"
+              name="baseLat"
+              type="number"
+              step="0.000001"
+              defaultValue={initial.baseLat}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="set-lng" className="label-formulario mb-1.5">
+              Longitud base
+            </label>
+            <input
+              id="set-lng"
+              name="baseLng"
+              type="number"
+              step="0.000001"
+              defaultValue={initial.baseLng}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label htmlFor="set-free-km" className="label-formulario mb-1.5">
+              Radio sin cargo (km)
+            </label>
+            <input
+              id="set-free-km"
+              name="freeRadiusKm"
+              type="number"
+              step="0.5"
+              min="0"
+              defaultValue={initial.freeRadiusKm}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="set-max-km" className="label-formulario mb-1.5">
+              Cobertura estándar máx. (km)
+            </label>
+            <input
+              id="set-max-km"
+              name="maxCoverageKm"
+              type="number"
+              step="1"
+              min="1"
+              defaultValue={initial.maxCoverageKm}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="set-km-rate" className="label-formulario mb-1.5">
+              Costo por km extra ($ MXN)
+            </label>
+            <input
+              id="set-km-rate"
+              name="extraKmRateMxn"
+              type="number"
+              step="1"
+              min="0"
+              defaultValue={initial.extraKmRateMxn}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4 border-t border-[#27272a] pt-5">
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-zinc-300">
+          Descuentos automáticos (volumen y B2B)
+        </h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label htmlFor="set-b2b" className="label-formulario mb-1.5">
+              Descuento cuentas Empresa (%)
+            </label>
+            <input
+              id="set-b2b"
+              name="b2bDiscountPercent"
+              type="number"
+              step="0.5"
+              min="0"
+              max="50"
+              defaultValue={initial.b2bDiscountPercent}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="set-vol-min" className="label-formulario mb-1.5">
+              Mínimo equipos (volumen)
+            </label>
+            <input
+              id="set-vol-min"
+              name="volumeDiscountMinQty"
+              type="number"
+              min="2"
+              max="50"
+              defaultValue={initial.volumeDiscountMinQty}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="set-vol-pct" className="label-formulario mb-1.5">
+              Descuento volumen (%)
+            </label>
+            <input
+              id="set-vol-pct"
+              name="volumeDiscountPercent"
+              type="number"
+              step="0.5"
+              min="0"
+              max="50"
+              defaultValue={initial.volumeDiscountPercent}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="flex justify-end border-t border-[#27272a] pt-4">
         <button
           type="submit"

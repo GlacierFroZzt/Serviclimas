@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import {
   ChevronLeft,
   Clock,
+  FileDown,
   MapPin,
   MessageCircle,
   Navigation,
@@ -23,6 +24,7 @@ import {
 import { AdminNav } from "@/modules/admin/components/admin-nav";
 import { buildDirectWhatsAppUrl } from "@/modules/notifications/whatsapp";
 import { AdminOrderForm } from "@/modules/orders/components/admin-order-form";
+import { CopyTrackingButton } from "@/modules/orders/components/copy-tracking-button";
 import { getOrderDetail } from "@/modules/orders/service";
 import { countPendingReviews } from "@/modules/reviews/service";
 
@@ -77,10 +79,24 @@ export default async function AdminOrdenDetallePage({
               Folio {order.folio}
             </h1>
             <p className="text-[11px] text-zinc-500">
-              {serviceName} · Creado {formatDateTime(order.createdAt)}
+              {serviceName}
+              {order.unitQuantity > 1 ? ` (×${order.unitQuantity})` : ""} · Creado{" "}
+              {formatDateTime(order.createdAt)}
+              {order.distanceKm ? ` · ${order.distanceKm} km` : ""}
+              {order.couponCode ? ` · Cupón ${order.couponCode}` : ""}
             </p>
           </div>
-          <OrderStatusBadge status={order.status} />
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={`/api/orders/${order.id}/pdf`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-[11px] font-bold text-zinc-200 transition hover:border-[#dc2626] hover:text-white"
+            >
+              <FileDown className="h-3.5 w-3.5 text-[#dc2626]" />
+              PDF
+            </a>
+            <CopyTrackingButton token={order.trackingToken} />
+            <OrderStatusBadge status={order.status} />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -166,6 +182,19 @@ export default async function AdminOrdenDetallePage({
                     {order.siteSpecs.mountLabel}
                   </dd>
                 </div>
+                {order.siteSpecs.faultSymptom && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-zinc-500">Síntoma reportado:</dt>
+                    <dd className="text-right font-semibold text-amber-300">
+                      {order.siteSpecs.faultSymptom}
+                    </dd>
+                  </div>
+                )}
+                {order.siteSpecs.outOfStandardCoverage && (
+                  <div className="rounded border border-amber-800 bg-amber-950/40 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200">
+                    Ubicación fuera del radio de cobertura estándar ({order.distanceKm} km).
+                  </div>
+                )}
               </dl>
               {order.siteSpecs.additionalNotes && (
                 <div className="rounded-lg border border-[#27272a] bg-[#09090b] p-3 text-xs italic text-zinc-300">

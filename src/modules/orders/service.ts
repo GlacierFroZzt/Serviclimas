@@ -113,3 +113,59 @@ export async function getOrderDetail(params: {
     history,
   };
 }
+
+export async function getPublicOrderTracking(token: string) {
+  const clean = token.trim();
+  if (clean.length < 16 || clean.length > 100) return null;
+
+  const db = getDb();
+  const [row] = await db
+    .select({
+      id: orders.id,
+      folio: orders.folio,
+      status: orders.status,
+      unitQuantity: orders.unitQuantity,
+      totalMxn: orders.totalMxn,
+      scheduledDate: orders.scheduledDate,
+      scheduledSlot: orders.scheduledSlot,
+      createdAt: orders.createdAt,
+      updatedAt: orders.updatedAt,
+      serviceName: serviceTypes.name,
+      customerName: users.name,
+    })
+    .from(orders)
+    .innerJoin(serviceTypes, eq(orders.serviceTypeId, serviceTypes.id))
+    .innerJoin(users, eq(orders.customerId, users.id))
+    .where(eq(orders.trackingToken, clean))
+    .limit(1);
+
+  if (!row) return null;
+
+  const history = await db
+    .select({
+      id: orderStatusHistory.id,
+      toStatus: orderStatusHistory.toStatus,
+      note: orderStatusHistory.note,
+      createdAt: orderStatusHistory.createdAt,
+    })
+    .from(orderStatusHistory)
+    .where(eq(orderStatusHistory.orderId, row.id))
+    .orderBy(desc(orderStatusHistory.createdAt));
+
+  // Exponer únicamente el primer nombre para proteger privacidad en enlaces compartidos.
+  const firstName = row.customerName.trim().split(/\s+/)[0] ?? "Cliente";
+
+  return {
+    folio: row.folio,
+    status: row.status,
+    unitQuantity: row.unitQuantity,
+    totalMxn: row.totalMxn,
+    scheduledDate: row.scheduledDate,
+    scheduledSlot: row.scheduledSlot,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    serviceName: row.serviceName,
+    customerFirstName: firstName,
+    history,
+  };
+}

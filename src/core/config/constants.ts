@@ -110,3 +110,12 @@ export const ORDER_ALLOWED_TRANSITIONS: Record<OrderStatus, readonly OrderStatus
   completado: ["completado"],
   cancelado: ["cancelado"],
 };
+
+export const FAULT_SYMPTOMS = [
+  "No enfría lo suficiente",
+  "Tira agua por la unidad interior",
+  "Hace ruido inusual o vibración",
+  "No enciende / marca código de error",
+  "Mal olor al encender",
+  "Otro (especificar en notas)",
+] as const;

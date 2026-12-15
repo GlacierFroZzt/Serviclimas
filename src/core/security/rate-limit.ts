@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { getRedisConfig } from "@/core/config/env";
 import { logger } from "@/core/observability/logger";
 
-type LimiterKind = "review" | "quote" | "mutation";
+type LimiterKind = "review" | "quote" | "mutation" | "geocode" | "coupon";
 
 let redisClient: Redis | null = null;
 const limiters = new Map<LimiterKind, Ratelimit>();
@@ -28,6 +28,8 @@ function getLimiter(kind: LimiterKind): Ratelimit | null {
     review: { requests: 3, window: "10 m" },
     quote: { requests: 10, window: "10 m" },
     mutation: { requests: 30, window: "1 m" },
+    geocode: { requests: 25, window: "1 m" },
+    coupon: { requests: 20, window: "10 m" },
   };
 
   const { requests, window } = config[kind];
