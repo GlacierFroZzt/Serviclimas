@@ -33,6 +33,27 @@ export const updateBusinessSettingsSchema = z.object({
   b2bDiscountPercent: z.coerce.number().min(0).max(50).default(5),
   volumeDiscountMinQty: z.coerce.number().int().min(2).max(50).default(3),
   volumeDiscountPercent: z.coerce.number().min(0).max(50).default(10),
+  bankName: z.string().trim().max(80).optional().default(""),
+  bankAccountHolder: z.string().trim().max(120).optional().default(""),
+  bankClabe: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/\D/g, ""))
+    .refine(
+      (v) => v === "" || v.length === 18,
+      "La CLABE interbancaria debe tener exactamente 18 dígitos"
+    )
+    .optional()
+    .default(""),
+  bankAccountNumber: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/\D/g, ""))
+    .refine((v) => v.length <= 20, "Máximo 20 dígitos")
+    .optional()
+    .default(""),
+  depositPercent: z.coerce.number().min(0).max(100).default(30),
+  paymentInstructions: z.string().trim().max(320).optional().default(""),
 });
 
 export type UpdateBusinessSettingsInput = z.infer<

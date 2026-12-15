@@ -92,6 +92,9 @@ export const orders = pgTable(
       .notNull()
       .default("0.00"),
     totalMxn: numeric("total_mxn", { precision: 10, scale: 2 }).notNull(),
+    depositPaidMxn: numeric("deposit_paid_mxn", { precision: 10, scale: 2 })
+      .notNull()
+      .default("0.00"),
     scheduledDate: date("scheduled_date"),
     scheduledSlot: text("scheduled_slot").$type<ScheduledSlot>(),
     internalNotes: text("internal_notes"),

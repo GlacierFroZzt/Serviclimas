@@ -36,6 +36,12 @@ export async function updateBusinessSettingsAction(
     b2bDiscountPercent: formData.get("b2bDiscountPercent") ?? 5,
     volumeDiscountMinQty: formData.get("volumeDiscountMinQty") ?? 3,
     volumeDiscountPercent: formData.get("volumeDiscountPercent") ?? 10,
+    bankName: String(formData.get("bankName") ?? ""),
+    bankAccountHolder: String(formData.get("bankAccountHolder") ?? ""),
+    bankClabe: String(formData.get("bankClabe") ?? ""),
+    bankAccountNumber: String(formData.get("bankAccountNumber") ?? ""),
+    depositPercent: formData.get("depositPercent") ?? 30,
+    paymentInstructions: String(formData.get("paymentInstructions") ?? ""),
   });
 
   if (!parsed.success) {

@@ -8,6 +8,7 @@ import { getDb } from "@/core/db";
 import { todayInMazatlanIso } from "@/core/utils/format";
 import { users } from "@/modules/auth/schema";
 import { orders } from "@/modules/orders/schema";
+import { countPendingPayments } from "@/modules/payments/service";
 import { serviceTypes } from "@/modules/pricing/schema";
 import { countPendingReviews } from "@/modules/reviews/service";
 
@@ -15,7 +16,8 @@ export async function getAdminDashboardData() {
   const db = getDb();
   const todayIso = todayInMazatlanIso();
 
-  const [metricsRow, activeOrders, pendingReviews] = await Promise.all([
+  const [metricsRow, activeOrders, pendingReviews, pendingPayments] =
+    await Promise.all([
     db
       .select({
         todayCount: sql<number>`count(*) filter (where (${orders.createdAt} AT TIME ZONE ${BRAND_TIMEZONE})::date = ${todayIso}::date)::int`,
@@ -44,6 +46,7 @@ export async function getAdminDashboardData() {
       .orderBy(desc(orders.createdAt))
       .limit(15),
     countPendingReviews(),
+    countPendingPayments(),
   ]);
 
   return {
@@ -53,6 +56,7 @@ export async function getAdminDashboardData() {
       activeFieldCount: metricsRow[0]?.activeFieldCount ?? 0,
       completedCount: metricsRow[0]?.completedCount ?? 0,
       pendingReviews,
+      pendingPayments,
     },
     activeOrders,
   };

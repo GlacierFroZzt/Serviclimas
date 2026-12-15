@@ -16,6 +16,7 @@ import {
 import { requireUser } from "@/core/security/guards";
 import { LeafletMap } from "@/core/ui/leaflet-map";
 import { OrderStatusBadge } from "@/core/ui/status-badge";
+import { PaymentStatusBadge } from "@/core/ui/payment-badge";
 import {
   formatDateOnly,
   formatDateTime,
@@ -27,6 +28,9 @@ import { CancelOrderForm } from "@/modules/orders/components/cancel-order-form";
 import { CopyTrackingButton } from "@/modules/orders/components/copy-tracking-button";
 import { getOrderDetail } from "@/modules/orders/service";
 import { canClientCancelOrder } from "@/modules/orders/state-machine";
+import { ClientPaymentPanel } from "@/modules/payments/components/client-payment-panel";
+import { listPaymentsForOrder } from "@/modules/payments/service";
+import { computePaymentSummary } from "@/modules/payments/summary";
 import { getBusinessSettings } from "@/modules/settings/service";
 
 export const dynamic = "force-dynamic";
@@ -47,9 +51,10 @@ export default async function DetalleOrdenPage({
   }
 
   const user = await requireUser(`/login?redirect_url=/ordenes/${orderId}`);
-  const [detail, business] = await Promise.all([
+  const [detail, business, orderPayments] = await Promise.all([
     getOrderDetail({ orderId, customerId: user.id }),
     getBusinessSettings(),
+    listPaymentsForOrder(orderId),
   ]);
 
   if (!detail) {
@@ -57,6 +62,11 @@ export default async function DetalleOrdenPage({
   }
 
   const { order, serviceName, customer, items, history } = detail;
+  const paymentSummary = computePaymentSummary({
+    orderTotalMxn: order.totalMxn,
+    entries: orderPayments,
+    depositPercent: business.depositPercent,
+  });
   const productItem = items.find((i) => i.itemType === "product");
   const hasCoords = order.lat !== null && order.lng !== null;
 
@@ -102,7 +112,10 @@ export default async function DetalleOrdenPage({
             {order.couponCode ? ` · Cupón ${order.couponCode}` : ""}
           </p>
         </div>
-        <OrderStatusBadge status={order.status} />
+        <div className="flex flex-wrap items-center gap-2">
+          <PaymentStatusBadge status={order.paymentStatus} />
+          <OrderStatusBadge status={order.status} />
+        </div>
       </div>
 
       {/* Action bar: PDF & public tracking */}
@@ -294,6 +307,34 @@ export default async function DetalleOrdenPage({
           </a>
         </div>
       </section>
+
+      {/* Payments & SPEI receipt upload */}
+      <ClientPaymentPanel
+        orderId={order.id}
+        folio={order.folio}
+        canUpload={order.status !== "cancelado" && order.paymentStatus !== "paid"}
+        summary={paymentSummary}
+        depositPercent={business.depositPercent}
+        bank={{
+          bankName: business.bankName,
+          bankAccountHolder: business.bankAccountHolder,
+          bankClabe: business.bankClabe,
+          bankAccountNumber: business.bankAccountNumber,
+          paymentInstructions: business.paymentInstructions,
+        }}
+        businessName={business.businessName}
+        businessWhatsApp={business.whatsappPhone}
+        payments={orderPayments.map((p) => ({
+          id: p.id,
+          provider: p.provider,
+          amountMxn: p.amountMxn,
+          reference: p.reference,
+          hasReceipt: Boolean(p.receiptBlobPathname),
+          status: p.status,
+          reviewNote: p.reviewNote,
+          createdAt: p.createdAt.toISOString(),
+        }))}
+      />
 
       {/* Cancellation */}
       {canClientCancelOrder(order.status) && <CancelOrderForm orderId={order.id} />}

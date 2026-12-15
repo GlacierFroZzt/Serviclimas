@@ -13,6 +13,7 @@ const isProtectedRoute = createRouteMatcher([
   "/api/private(.*)",
   "/api/admin(.*)",
   "/api/orders(.*)",
+  "/api/payments(.*)",
 ]);
 
 const isPublicBypassRoute = createRouteMatcher(["/api/health", "/api/geocode"]);

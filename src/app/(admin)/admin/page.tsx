@@ -25,11 +25,15 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#09090b]">
-      <AdminNav active="dashboard" pendingReviews={metrics.pendingReviews} />
+      <AdminNav
+        active="dashboard"
+        pendingReviews={metrics.pendingReviews}
+        pendingPayments={metrics.pendingPayments}
+      />
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
         {/* KPIs */}
-        <section className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <section className="grid grid-cols-2 gap-4 lg:grid-cols-6">
           <div className="rounded-xl border border-[#27272a] bg-[#121215] p-5">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500">
               Solicitudes hoy
@@ -67,8 +71,20 @@ export default async function AdminDashboardPage() {
           </div>
 
           <Link
+            href="/admin/pagos"
+            className="rounded-xl border border-[#27272a] border-l-4 border-l-cyan-500 bg-[#121215] p-5 transition hover:border-zinc-600"
+          >
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+              Pagos por validar
+            </span>
+            <span className="mt-1 block text-2xl font-black text-cyan-400">
+              {metrics.pendingPayments}
+            </span>
+          </Link>
+
+          <Link
             href="/admin/resenas"
-            className="col-span-2 rounded-xl border border-[#27272a] border-l-4 border-l-red-500 bg-[#121215] p-5 transition hover:border-zinc-600 lg:col-span-1"
+            className="rounded-xl border border-[#27272a] border-l-4 border-l-red-500 bg-[#121215] p-5 transition hover:border-zinc-600"
           >
             <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500">
               Reseñas por aprobar

@@ -2,31 +2,48 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
+  Check,
   ChevronLeft,
   Clock,
   FileDown,
+  FileText,
+  Landmark,
   MapPin,
   MessageCircle,
   Navigation,
   Phone,
+  X,
 } from "lucide-react";
-import { ORDER_STATUS_META } from "@/core/config/constants";
+import {
+  ORDER_STATUS_META,
+  SCHEDULED_SLOT_LABELS,
+} from "@/core/config/constants";
 import { requireAdmin } from "@/core/security/guards";
 import { LeafletMap } from "@/core/ui/leaflet-map";
 import { OrderStatusBadge } from "@/core/ui/status-badge";
+import { PaymentStatusBadge } from "@/core/ui/payment-badge";
 import {
   buildGoogleMapsUrl,
+  formatDateOnly,
   formatDateTime,
   formatMxn,
   sanitizePhoneDigits,
   toMoneyNumber,
 } from "@/core/utils/format";
 import { AdminNav } from "@/modules/admin/components/admin-nav";
-import { buildDirectWhatsAppUrl } from "@/modules/notifications/whatsapp";
+import { buildAdminStatusWhatsAppUrl } from "@/modules/notifications/whatsapp";
 import { AdminOrderForm } from "@/modules/orders/components/admin-order-form";
 import { CopyTrackingButton } from "@/modules/orders/components/copy-tracking-button";
 import { getOrderDetail } from "@/modules/orders/service";
+import { reviewPaymentAction } from "@/modules/payments/actions";
+import { ManualPaymentForm } from "@/modules/payments/components/manual-payment-form";
+import {
+  countPendingPayments,
+  listPaymentsForOrder,
+} from "@/modules/payments/service";
+import { computePaymentSummary } from "@/modules/payments/summary";
 import { countPendingReviews } from "@/modules/reviews/service";
+import { getBusinessSettings } from "@/modules/settings/service";
 
 export const dynamic = "force-dynamic";
 
@@ -46,10 +63,14 @@ export default async function AdminOrdenDetallePage({
     redirect("/admin/ordenes");
   }
 
-  const [detail, pendingReviews] = await Promise.all([
-    getOrderDetail({ orderId }),
-    countPendingReviews(),
-  ]);
+  const [detail, pendingReviews, pendingPayments, orderPayments, business] =
+    await Promise.all([
+      getOrderDetail({ orderId }),
+      countPendingReviews(),
+      countPendingPayments(),
+      listPaymentsForOrder(orderId),
+      getBusinessSettings(),
+    ]);
 
   if (!detail) {
     notFound();
@@ -57,13 +78,27 @@ export default async function AdminOrdenDetallePage({
 
   const { order, serviceName, customer, items, history } = detail;
   const phoneDigits = sanitizePhoneDigits(customer.phone);
-  const waCustomerPhone =
-    phoneDigits.length === 10 ? `52${phoneDigits}` : phoneDigits;
   const hasCoords = order.lat !== null && order.lng !== null;
+  const paymentSummary = computePaymentSummary({
+    orderTotalMxn: order.totalMxn,
+    entries: orderPayments,
+    depositPercent: business.depositPercent,
+  });
+  const scheduledLabel = order.scheduledDate
+    ? `${formatDateOnly(order.scheduledDate)}${
+        order.scheduledSlot
+          ? ` (${SCHEDULED_SLOT_LABELS[order.scheduledSlot]})`
+          : ""
+      }`
+    : null;
 
   return (
     <div className="min-h-screen bg-[#09090b]">
-      <AdminNav active="orders" pendingReviews={pendingReviews} />
+      <AdminNav
+        active="orders"
+        pendingReviews={pendingReviews}
+        pendingPayments={pendingPayments}
+      />
 
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -95,6 +130,7 @@ export default async function AdminOrdenDetallePage({
               PDF
             </a>
             <CopyTrackingButton token={order.trackingToken} />
+            <PaymentStatusBadge status={order.paymentStatus} />
             <OrderStatusBadge status={order.status} />
           </div>
         </div>
@@ -130,18 +166,24 @@ export default async function AdminOrdenDetallePage({
                     Llamar ({customer.phone})
                   </a>
                 )}
-                {waCustomerPhone && (
+                {phoneDigits && (
                   <a
-                    href={buildDirectWhatsAppUrl(
-                      waCustomerPhone,
-                      `Hola ${customer.name}, te contactamos de SERVICLIMAS respecto a tu orden ${order.folio}.`
-                    )}
+                    href={buildAdminStatusWhatsAppUrl({
+                      customerPhone: customer.phone,
+                      customerName: customer.name,
+                      businessName: business.businessName,
+                      folio: order.folio,
+                      statusLabel: ORDER_STATUS_META[order.status].label,
+                      totalMxn: paymentSummary.totalMxn,
+                      remainingMxn: paymentSummary.remainingMxn,
+                      scheduledLabel,
+                    })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-900 bg-emerald-950/50 px-3 py-2 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-900/60"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
-                    WhatsApp
+                    Notificar estatus (WhatsApp)
                   </a>
                 )}
                 {hasCoords && order.lat !== null && order.lng !== null && (
@@ -251,6 +293,98 @@ export default async function AdminOrdenDetallePage({
                 internalNotes: order.internalNotes,
               }}
             />
+
+            {/* Admin payments section */}
+            <section className="space-y-4 rounded-xl border border-[#27272a] bg-[#121215] p-5">
+              <div className="flex items-center justify-between border-b border-[#27272a] pb-2">
+                <h2 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-zinc-300">
+                  <Landmark className="h-3.5 w-3.5 text-[#dc2626]" />
+                  Pagos ({formatMxn(paymentSummary.paidMxn)} /{" "}
+                  {formatMxn(paymentSummary.totalMxn)})
+                </h2>
+                <span className="font-mono text-[11px] font-bold text-zinc-400">
+                  Saldo: {formatMxn(paymentSummary.remainingMxn)}
+                </span>
+              </div>
+
+              {orderPayments.length > 0 && (
+                <ul className="space-y-2">
+                  {orderPayments.map((p) => (
+                    <li
+                      key={p.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-[#09090b] p-3 text-xs"
+                    >
+                      <div>
+                        <span className="font-mono font-bold text-white">
+                          {formatMxn(p.amountMxn)}
+                        </span>
+                        <span className="ml-1.5 text-[10px] uppercase text-zinc-500">
+                          {p.provider === "transfer" ? "SPEI" : "Efectivo"} ·{" "}
+                          {p.status}
+                        </span>
+                        <p className="text-[10px] text-zinc-500">
+                          {formatDateTime(p.createdAt)}
+                          {p.reference ? ` · Ref: ${p.reference}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {p.receiptBlobPathname && (
+                          <a
+                            href={`/api/payments/${p.id}/receipt`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-[10px] font-bold text-zinc-200 hover:text-white"
+                          >
+                            <FileText className="h-3 w-3" />
+                            Ver
+                          </a>
+                        )}
+                        {p.status === "pending" && (
+                          <>
+                            <form action={reviewPaymentAction}>
+                              <input type="hidden" name="paymentId" value={p.id} />
+                              <input
+                                type="hidden"
+                                name="decision"
+                                value="succeeded"
+                              />
+                              <button
+                                type="submit"
+                                className="inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-1 text-[10px] font-bold text-white hover:bg-emerald-600 cursor-pointer"
+                              >
+                                <Check className="h-3 w-3" />
+                                Aprobar
+                              </button>
+                            </form>
+                            <form action={reviewPaymentAction}>
+                              <input type="hidden" name="paymentId" value={p.id} />
+                              <input type="hidden" name="decision" value="failed" />
+                              <input
+                                type="hidden"
+                                name="reviewNote"
+                                value="Comprobante rechazado por administración."
+                              />
+                              <button
+                                type="submit"
+                                className="inline-flex items-center gap-1 rounded bg-rose-800 px-2 py-1 text-[10px] font-bold text-white hover:bg-rose-700 cursor-pointer"
+                              >
+                                <X className="h-3 w-3" />
+                                Rechazar
+                              </button>
+                            </form>
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <ManualPaymentForm
+                orderId={order.id}
+                suggestedAmount={paymentSummary.remainingMxn}
+              />
+            </section>
 
             {history.length > 0 && (
               <section className="space-y-3 rounded-xl border border-[#27272a] bg-[#121215] p-5">

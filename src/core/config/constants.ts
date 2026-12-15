@@ -53,6 +53,28 @@ export const PAYMENT_STATUSES = [
 ] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
+export const PAYMENT_STATUS_META: Record<
+  PaymentStatus,
+  { label: string; badgeClass: string }
+> = {
+  unpaid: {
+    label: "Pendiente de pago",
+    badgeClass: "bg-zinc-900 text-zinc-400 border-zinc-700",
+  },
+  deposit_paid: {
+    label: "Anticipo confirmado",
+    badgeClass: "bg-blue-950/70 text-blue-300 border-blue-800/80",
+  },
+  paid: {
+    label: "Liquidado",
+    badgeClass: "bg-emerald-950/70 text-emerald-300 border-emerald-800/80",
+  },
+  refunded: {
+    label: "Reembolsado",
+    badgeClass: "bg-purple-950/70 text-purple-300 border-purple-800/80",
+  },
+};
+
 export const ORDER_STATUS_META: Record<
   OrderStatus,
   { label: string; shortLabel: string; badgeClass: string; dotClass: string }

@@ -293,6 +293,98 @@ export function SettingsForm({ initial }: { initial: BusinessSettings }) {
         </div>
       </div>
 
+      <div className="space-y-4 border-t border-[#27272a] pt-5">
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-zinc-300">
+          Datos bancarios (transferencia SPEI / anticipo)
+        </h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="set-bank" className="label-formulario mb-1.5">
+              Banco
+            </label>
+            <input
+              id="set-bank"
+              name="bankName"
+              defaultValue={initial.bankName}
+              placeholder="Ej. BBVA, Banorte, Santander"
+              className="input-oscuro w-full text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="set-holder" className="label-formulario mb-1.5">
+              Titular / Beneficiario
+            </label>
+            <input
+              id="set-holder"
+              name="bankAccountHolder"
+              defaultValue={initial.bankAccountHolder}
+              placeholder="Nombre completo o razón social"
+              className="input-oscuro w-full text-sm"
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label htmlFor="set-clabe" className="label-formulario mb-1.5">
+              CLABE interbancaria (18 dígitos)
+            </label>
+            <input
+              id="set-clabe"
+              name="bankClabe"
+              maxLength={22}
+              defaultValue={initial.bankClabe}
+              placeholder="012730001234567890"
+              className="input-oscuro w-full font-mono text-sm"
+            />
+            {state.fieldErrors?.bankClabe?.[0] && (
+              <p className="mt-1 text-[11px] text-rose-400">
+                {state.fieldErrors.bankClabe[0]}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor="set-acct" className="label-formulario mb-1.5">
+              Número de cuenta (opcional)
+            </label>
+            <input
+              id="set-acct"
+              name="bankAccountNumber"
+              maxLength={20}
+              defaultValue={initial.bankAccountNumber}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="set-dep" className="label-formulario mb-1.5">
+              Anticipo sugerido (%)
+            </label>
+            <input
+              id="set-dep"
+              name="depositPercent"
+              type="number"
+              min="0"
+              max="100"
+              step="5"
+              defaultValue={initial.depositPercent}
+              className="input-oscuro w-full font-mono text-sm"
+            />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="set-pay-inst" className="label-formulario mb-1.5">
+            Instrucciones para el cliente
+          </label>
+          <textarea
+            id="set-pay-inst"
+            name="paymentInstructions"
+            rows={2}
+            maxLength={320}
+            defaultValue={initial.paymentInstructions}
+            className="input-oscuro w-full text-sm"
+          />
+        </div>
+      </div>
+
       <div className="flex justify-end border-t border-[#27272a] pt-4">
         <button
           type="submit"

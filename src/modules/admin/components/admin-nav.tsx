@@ -3,6 +3,7 @@ import {
   ClipboardList,
   DollarSign,
   ExternalLink,
+  Landmark,
   LayoutDashboard,
   MessageSquareQuote,
   Package,
@@ -14,6 +15,7 @@ import { LogoutButton } from "@/core/ui/logout-button";
 export type AdminNavKey =
   | "dashboard"
   | "orders"
+  | "payments"
   | "catalog"
   | "pricing"
   | "coupons"
@@ -23,9 +25,11 @@ export type AdminNavKey =
 export function AdminNav({
   active,
   pendingReviews = 0,
+  pendingPayments = 0,
 }: {
   active: AdminNavKey;
   pendingReviews?: number;
+  pendingPayments?: number;
 }) {
   const linkClass = (isActive: boolean) =>
     `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
@@ -55,6 +59,15 @@ export function AdminNav({
           <Link href="/admin/ordenes" className={linkClass(active === "orders")}>
             <ClipboardList className="h-3.5 w-3.5" />
             <span>Órdenes</span>
+          </Link>
+          <Link href="/admin/pagos" className={linkClass(active === "payments")}>
+            <Landmark className="h-3.5 w-3.5" />
+            <span>Pagos</span>
+            {pendingPayments > 0 && (
+              <span className="ml-0.5 rounded-full bg-amber-500 px-1.5 text-[10px] font-black text-zinc-950">
+                {pendingPayments}
+              </span>
+            )}
           </Link>
           <Link href="/admin/catalogo" className={linkClass(active === "catalog")}>
             <Package className="h-3.5 w-3.5" />

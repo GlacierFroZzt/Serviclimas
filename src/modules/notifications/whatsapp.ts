@@ -66,3 +66,58 @@ export function buildDirectWhatsAppUrl(phone: string, text?: string): string {
   const query = text ? `&text=${encodeURIComponent(text)}` : "";
   return `https://api.whatsapp.com/send?phone=${encodeURIComponent(digits)}${query}`;
 }
+
+function normalizeMexicoPhone(raw: string): string {
+  const digits = sanitizePhoneDigits(raw);
+  return digits.length === 10 ? `52${digits}` : digits;
+}
+
+export function buildReceiptSentWhatsAppUrl(params: {
+  businessPhone: string;
+  businessName: string;
+  folio: string;
+  amountMxn: number;
+  reference?: string;
+}): string {
+  const lines = [
+    `Hola ${params.businessName}, acabo de subir mi comprobante de transferencia.`,
+    `*Folio:* ${params.folio}`,
+    `*Monto:* ${formatMxn(params.amountMxn)} MXN`,
+  ];
+  if (params.reference?.trim()) {
+    lines.push(`*Referencia / Rastreo:* ${params.reference.trim()}`);
+  }
+  lines.push("Quedo atento a la confirmación.");
+  return buildDirectWhatsAppUrl(params.businessPhone, lines.join("\n"));
+}
+
+export function buildAdminStatusWhatsAppUrl(params: {
+  customerPhone: string;
+  customerName: string;
+  businessName: string;
+  folio: string;
+  statusLabel: string;
+  totalMxn: number;
+  remainingMxn?: number;
+  scheduledLabel?: string | null;
+  trackingUrl?: string;
+}): string {
+  const lines = [
+    `Hola ${params.customerName}, te escribimos de *${params.businessName}*.`,
+    `Tu orden *${params.folio}* cambió a: *${params.statusLabel}*.`,
+  ];
+  if (params.scheduledLabel) {
+    lines.push(`*Cita programada:* ${params.scheduledLabel}`);
+  }
+  lines.push(`*Total:* ${formatMxn(params.totalMxn)} MXN`);
+  if (params.remainingMxn !== undefined && params.remainingMxn > 0) {
+    lines.push(`*Saldo pendiente:* ${formatMxn(params.remainingMxn)} MXN`);
+  }
+  if (params.trackingUrl) {
+    lines.push(`Seguimiento: ${params.trackingUrl}`);
+  }
+  return buildDirectWhatsAppUrl(
+    normalizeMexicoPhone(params.customerPhone),
+    lines.join("\n")
+  );
+}

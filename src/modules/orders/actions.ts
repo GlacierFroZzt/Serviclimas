@@ -9,6 +9,7 @@ import { requireAdmin, requireUser } from "@/core/security/guards";
 import { checkRateLimit } from "@/core/security/rate-limit";
 import { toMoneyNumber, toMoneyString } from "@/core/utils/format";
 import { recordAuditLog } from "@/modules/admin/audit";
+import { derivePaymentStatus } from "@/modules/payments/summary";
 import { orders, orderStatusHistory } from "./schema";
 import {
   canClientCancelOrder,
@@ -156,6 +157,11 @@ export async function adminUpdateOrderAction(
     const gross = toMoneyNumber(productsSubtotal + serviceSubtotal + extrasSubtotal);
     const discount = toMoneyNumber(Math.min(gross, parsed.data.discountMxn));
     const total = toMoneyNumber(Math.max(0, gross - discount));
+    const paidMxn = toMoneyNumber(existing.depositPaidMxn);
+    const nextPaymentStatus =
+      existing.paymentStatus === "refunded" && paidMxn <= 0
+        ? "refunded"
+        : derivePaymentStatus({ totalMxn: total, paidMxn });
 
     const statusChanged = existing.status !== parsed.data.status;
 
@@ -164,6 +170,7 @@ export async function adminUpdateOrderAction(
         .update(orders)
         .set({
           status: parsed.data.status,
+          paymentStatus: nextPaymentStatus,
           scheduledDate: parsed.data.scheduledDate,
           scheduledSlot: parsed.data.scheduledSlot as ScheduledSlot | null,
           serviceSubtotalMxn: toMoneyString(serviceSubtotal),
