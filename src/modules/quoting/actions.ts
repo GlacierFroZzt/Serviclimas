@@ -8,6 +8,7 @@ import type { ScheduledSlot } from "@/core/config/constants";
 import { getDb } from "@/core/db";
 import { logger } from "@/core/observability/logger";
 import { requireUser } from "@/core/security/guards";
+import { verifyNotBot } from "@/core/security/botid";
 import { checkRateLimit } from "@/core/security/rate-limit";
 import { toMoneyString } from "@/core/utils/format";
 import { getProductById } from "@/modules/catalog/service";
@@ -44,6 +45,14 @@ export async function createQuoteAction(
   _prev: QuoteActionState,
   formData: FormData
 ): Promise<QuoteActionState> {
+  const isHuman = await verifyNotBot("create_quote");
+  if (!isHuman) {
+    return {
+      status: "error",
+      message: "No pudimos verificar tu solicitud. Recarga la página e intenta de nuevo.",
+    };
+  }
+
   const user = await requireUser("/login?redirect_url=/cotizador");
 
   const rl = await checkRateLimit("quote", `quote:${user.id}`);

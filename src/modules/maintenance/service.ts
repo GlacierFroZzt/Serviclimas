@@ -5,6 +5,7 @@ import type {
   ScheduledSlot,
 } from "@/core/config/constants";
 import { SCHEDULED_SLOT_LABELS } from "@/core/config/constants";
+import { getSiteUrl } from "@/core/config/env";
 import { getDb, type AppDb } from "@/core/db";
 import {
   addDaysIso,
@@ -247,11 +248,7 @@ export async function generateDueReminders(params?: {
   }
 
   const business = await getBusinessSettings();
-  const siteOrigin = (
-    params?.siteOrigin ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "https://serviclimas.vercel.app"
-  ).replace(/\/+$/, "");
+  const siteOrigin = (params?.siteOrigin ?? getSiteUrl()).replace(/\/+$/, "");
 
   const todayIso = todayInLocalIso();
   const tomorrowIso = addDaysIso(todayIso, 1);

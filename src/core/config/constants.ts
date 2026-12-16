@@ -2,6 +2,20 @@ export const BRAND_NAME = "SERVICLIMAS";
 export const BRAND_CITY = "Santiago, Nuevo León";
 export const BRAND_COVERAGE_AREAS =
   "Santiago, Allende, Montemorelos y el Área Metropolitana de Monterrey";
+export const SERVICE_AREA_MUNICIPALITIES = [
+  "Santiago, Nuevo León",
+  "Allende, Nuevo León",
+  "Montemorelos, Nuevo León",
+  "Monterrey, Nuevo León",
+  "San Pedro Garza García, Nuevo León",
+  "Guadalupe, Nuevo León",
+  "San Nicolás de los Garza, Nuevo León",
+  "Santa Catarina, Nuevo León",
+  "Apodaca, Nuevo León",
+  "General Escobedo, Nuevo León",
+  "Juárez, Nuevo León",
+  "García, Nuevo León",
+] as const;
 export const BRAND_TIMEZONE = "America/Monterrey";
 
 export const BASE_CENTER = {

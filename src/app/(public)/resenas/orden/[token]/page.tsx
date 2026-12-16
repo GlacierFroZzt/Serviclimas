@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Calificar Servicio",
+  robots: { index: false, follow: false },
 };
 
 export default async function VerifiedOrderReviewPage({

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/core/db";
 import { logger } from "@/core/observability/logger";
 import { requireAdmin } from "@/core/security/guards";
+import { verifyNotBot } from "@/core/security/botid";
 import { checkRateLimit } from "@/core/security/rate-limit";
 import { recordAuditLog } from "@/modules/admin/audit";
 import { getCurrentAppUser } from "@/modules/auth/service";
@@ -22,6 +23,14 @@ export async function createReviewAction(
   _prev: ReviewActionState,
   formData: FormData
 ): Promise<ReviewActionState> {
+  const isHuman = await verifyNotBot("create_review");
+  if (!isHuman) {
+    return {
+      status: "error",
+      message: "No pudimos verificar tu solicitud. Recarga la página e intenta de nuevo.",
+    };
+  }
+
   const rl = await checkRateLimit("review");
   if (!rl.allowed) {
     return {

@@ -10,6 +10,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { BRAND_COVERAGE_AREAS } from "@/core/config/constants";
+import { getSiteUrl } from "@/core/config/env";
+import { serializeJsonLd } from "@/core/seo/json-ld";
 import { formatMxn } from "@/core/utils/format";
 import {
   getProductBySlug,
@@ -28,9 +30,18 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Equipo no encontrado" };
+  const siteUrl = getSiteUrl();
+  const imageUrl = product.imageUrl.startsWith("http")
+    ? product.imageUrl
+    : `${siteUrl}${product.imageUrl}`;
   return {
     title: `${product.name} (${product.tonnage} Ton)`,
-    description: product.description,
+    description: `${product.description} Venta e instalación en Santiago, Allende, Montemorelos y Monterrey, N.L.`,
+    openGraph: {
+      title: `${product.name} (${product.tonnage} Ton) | SERVICLIMAS`,
+      description: product.description,
+      images: [{ url: imageUrl, alt: product.name }],
+    },
   };
 }
 
@@ -54,8 +65,36 @@ export default async function ProductoDetallePage({
     `Hola ${business.businessName}, me interesa el equipo ${product.name} (${formatMxn(product.priceMxn)}). ¿Tienen disponibilidad?`
   );
 
+  const siteUrl = getSiteUrl();
+  const productImageUrl = product.imageUrl.startsWith("http")
+    ? product.imageUrl
+    : `${siteUrl}${product.imageUrl}`;
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    image: [productImageUrl],
+    brand: { "@type": "Brand", name: product.brand },
+    offers: {
+      "@type": "Offer",
+      url: `${siteUrl}/catalogo/${product.slug}`,
+      priceCurrency: "MXN",
+      price: Number(product.priceMxn).toFixed(2),
+      availability:
+        product.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/PreOrder",
+      seller: { "@type": "Organization", name: business.businessName },
+    },
+  };
+
   return (
     <div className="mx-auto max-w-6xl space-y-12 px-4 py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productJsonLd) }}
+      />
       <Link
         href="/catalogo"
         className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 transition hover:text-white"

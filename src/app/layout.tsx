@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { esMX } from "@clerk/localizations";
+import { Analytics } from "@vercel/analytics/next";
+import { getSiteUrl } from "@/core/config/env";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,13 +12,44 @@ const inter = Inter({
   display: "swap",
 });
 
+const siteUrl = getSiteUrl();
+const defaultDescription =
+  "Cotiza en línea la instalación, mantenimiento y compra de tu minisplit en Santiago, Allende, Montemorelos y el Área Metropolitana de Monterrey, N.L. Ubicación GPS, precios transparentes y atención profesional.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "SERVICLIMAS | Venta e Instalación de Aires Acondicionados",
+    default: "SERVICLIMAS | Venta e Instalación de Aires Acondicionados en Santiago, N.L.",
     template: "%s | SERVICLIMAS",
   },
-  description:
-    "Cotiza en línea la instalación y compra de tu minisplit en Santiago, Allende, Montemorelos y el Área Metropolitana de Monterrey, N.L. Ubicación GPS, precios transparentes y atención profesional.",
+  description: defaultDescription,
+  keywords: [
+    "instalación de minisplits en Santiago Nuevo León",
+    "mantenimiento de aires acondicionados Nuevo León",
+    "climas Santiago N.L.",
+    "minisplits Allende Nuevo León",
+    "aire acondicionado Montemorelos",
+    "instalación de climas Monterrey",
+    "reparación de minisplits Área Metropolitana de Monterrey",
+    "recarga de gas minisplit",
+    "SERVICLIMAS",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "es_MX",
+    url: siteUrl,
+    siteName: "SERVICLIMAS",
+    title: "SERVICLIMAS | Aires Acondicionados en Santiago y Monterrey, N.L.",
+    description: defaultDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SERVICLIMAS | Aires Acondicionados en Santiago y Monterrey, N.L.",
+    description: defaultDescription,
+  },
+  alternates: {
+    canonical: "/",
+  },
 };
 
 const clerkAppearance = {
@@ -68,6 +101,7 @@ export default function RootLayout({
           <div className="relative z-10 flex min-h-screen flex-col">
             {children}
           </div>
+          <Analytics />
         </ClerkProvider>
       </body>
     </html>

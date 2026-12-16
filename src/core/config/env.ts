@@ -15,6 +15,12 @@ export function getRedisConfig(): { url: string; token: string } | null {
   return { url, token };
 }
 
+export function getSiteUrl(): string {
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://serviclimas.vercel.app"
+  ).replace(/\/+$/, "");
+}
+
 export function getDatabaseUrl(): string {
   const url = process.env.DATABASE_URL ?? process.env.DATABASE_URL_UNPOOLED;
   if (!url) {
