@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SCHEDULED_SLOTS } from "@/core/config/constants";
 
 const extraEntrySchema = z.object({
   code: z.string().trim().min(1).max(60),
@@ -72,6 +73,34 @@ export const createQuoteSchema = z.object({
     .refine(
       (v) => v === null || (Number.isFinite(v) && v >= -180 && v <= 180),
       "Longitud inválida"
+    ),
+  scheduledDate: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null))
+    .refine(
+      (v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v),
+      "Fecha preferida inválida"
+    ),
+  scheduledSlot: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null))
+    .refine(
+      (v) => v === null || (SCHEDULED_SLOTS as readonly string[]).includes(v),
+      "Bloque horario inválido"
+    ),
+  requiresInvoice: z.boolean().optional().default(false),
+  customerUnitId: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null))
+    .refine(
+      (v) => v === null || z.string().uuid().safeParse(v).success,
+      "Equipo registrado inválido"
     ),
 });
 

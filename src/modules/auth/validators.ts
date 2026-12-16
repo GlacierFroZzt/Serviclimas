@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { SAT_CFDI_USES, SAT_FISCAL_REGIMES } from "@/core/config/constants";
+
+const VALID_REGIMES = new Set<string>(SAT_FISCAL_REGIMES.map((r) => r.code));
+const VALID_CFDI_USES = new Set<string>(SAT_CFDI_USES.map((u) => u.code));
 
 export const updateProfileSchema = z
   .object({
@@ -25,6 +29,39 @@ export const updateProfileSchema = z
       .refine(
         (v) => v === "" || /^[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{3}$/.test(v),
         "Formato de RFC inválido (12 o 13 caracteres)"
+      )
+      .optional()
+      .default(""),
+    fiscalRegime: z
+      .string()
+      .trim()
+      .refine((v) => v === "" || VALID_REGIMES.has(v), "Régimen fiscal inválido")
+      .optional()
+      .default(""),
+    fiscalZipCode: z
+      .string()
+      .trim()
+      .transform((v) => v.replace(/\D/g, ""))
+      .refine(
+        (v) => v === "" || v.length === 5,
+        "El código postal fiscal debe tener 5 dígitos"
+      )
+      .optional()
+      .default(""),
+    cfdiUse: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .refine((v) => v === "" || VALID_CFDI_USES.has(v), "Uso CFDI inválido")
+      .optional()
+      .default(""),
+    billingEmail: z
+      .string()
+      .trim()
+      .max(120)
+      .refine(
+        (v) => v === "" || z.string().email().safeParse(v).success,
+        "Correo de facturación inválido"
       )
       .optional()
       .default(""),

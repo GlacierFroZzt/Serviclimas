@@ -131,6 +131,10 @@ export async function updateUserProfile(
     accountType: "particular" | "empresa";
     companyName: string;
     rfc: string;
+    fiscalRegime: string;
+    fiscalZipCode: string;
+    cfdiUse: string;
+    billingEmail: string;
     defaultAddress: string;
   }
 ): Promise<UserRecord> {
@@ -147,9 +151,12 @@ export async function updateUserProfile(
       name: data.name,
       phone: data.phone,
       role: nextRole,
-      companyName:
-        data.accountType === "empresa" ? data.companyName || null : null,
-      rfc: data.accountType === "empresa" ? data.rfc || null : null,
+      companyName: data.companyName || null,
+      rfc: data.rfc || null,
+      fiscalRegime: data.fiscalRegime || null,
+      fiscalZipCode: data.fiscalZipCode || null,
+      cfdiUse: data.cfdiUse || null,
+      billingEmail: data.billingEmail || null,
       defaultAddress: data.defaultAddress || null,
       updatedAt: new Date(),
     })

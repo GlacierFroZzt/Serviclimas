@@ -25,3 +25,7 @@ export async function requireRole(
 export async function requireAdmin(): Promise<UserRecord> {
   return requireRole(["admin"], "/perfil");
 }
+
+export async function requireTechnician(): Promise<UserRecord> {
+  return requireRole(["tecnico", "admin"], "/perfil");
+}

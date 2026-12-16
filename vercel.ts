@@ -3,6 +3,18 @@ import type { VercelConfig } from "@vercel/config/v1";
 export const config: VercelConfig = {
   framework: "nextjs",
   regions: ["pdx1"],
+  functions: {
+    "src/app/api/schedules/daily-reminders/route.ts": {
+      experimentalTriggers: [{ type: "schedule/v1beta" }],
+    },
+  },
+  schedules: {
+    "daily-reminders": {
+      schedule: "0 9 * * *",
+      timezone: "America/Monterrey",
+      function: "api/schedules/daily-reminders",
+    },
+  },
   redirects: [
     { source: "/index.php", destination: "/", permanent: true },
     { source: "/login.php", destination: "/login", permanent: true },

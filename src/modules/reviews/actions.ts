@@ -8,6 +8,7 @@ import { requireAdmin } from "@/core/security/guards";
 import { checkRateLimit } from "@/core/security/rate-limit";
 import { recordAuditLog } from "@/modules/admin/audit";
 import { getCurrentAppUser } from "@/modules/auth/service";
+import { orders } from "@/modules/orders/schema";
 import { reviews } from "./schema";
 import { createReviewSchema, moderateReviewSchema } from "./validators";
 
@@ -33,6 +34,7 @@ export async function createReviewAction(
     authorName: String(formData.get("authorName") ?? ""),
     rating: formData.get("rating"),
     comment: String(formData.get("comment") ?? ""),
+    orderToken: String(formData.get("orderToken") ?? ""),
   });
 
   if (!parsed.success) {
@@ -47,13 +49,55 @@ export async function createReviewAction(
     const user = await getCurrentAppUser().catch(() => null);
     const db = getDb();
 
+    let linkedOrderId: number | null = null;
+    let linkedUserId: string | null = user?.id ?? null;
+    let isVerified = Boolean(user);
+
+    if (parsed.data.orderToken.length >= 16) {
+      const [order] = await db
+        .select({
+          id: orders.id,
+          status: orders.status,
+          customerId: orders.customerId,
+        })
+        .from(orders)
+        .where(eq(orders.trackingToken, parsed.data.orderToken))
+        .limit(1);
+
+      if (!order || order.status !== "completado") {
+        return {
+          status: "error",
+          message:
+            "Este enlace de reseña verificada no corresponde a una orden completada.",
+        };
+      }
+
+      const [existingReview] = await db
+        .select({ id: reviews.id })
+        .from(reviews)
+        .where(eq(reviews.orderId, order.id))
+        .limit(1);
+
+      if (existingReview) {
+        return {
+          status: "error",
+          message: "Ya registramos una reseña verificada para esta orden. ¡Gracias!",
+        };
+      }
+
+      linkedOrderId = order.id;
+      linkedUserId = order.customerId;
+      isVerified = true;
+    }
+
     await db.insert(reviews).values({
-      userId: user?.id ?? null,
+      userId: linkedUserId,
+      orderId: linkedOrderId,
       authorName: parsed.data.authorName,
       rating: parsed.data.rating,
       comment: parsed.data.comment,
       status: "pending",
-      isVerified: Boolean(user),
+      isVerified,
     });
 
     revalidatePath("/admin");

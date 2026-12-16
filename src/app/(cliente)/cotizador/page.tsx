@@ -1,10 +1,14 @@
+import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { getDb } from "@/core/db";
 import { requireUser } from "@/core/security/guards";
 import { listActiveProducts } from "@/modules/catalog/service";
+import { customerUnits } from "@/modules/maintenance/schema";
 import { getActivePricingCatalog } from "@/modules/pricing/service";
 import { QuoteWizard } from "@/modules/quoting/components/quote-wizard";
+import { getPublicAvailability } from "@/modules/scheduling/service";
 import { getBusinessSettings } from "@/modules/settings/service";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +20,39 @@ export const metadata: Metadata = {
 export default async function CotizadorPage({
   searchParams,
 }: {
-  searchParams: Promise<{ equipo?: string; servicio?: string }>;
+  searchParams: Promise<{ equipo?: string; servicio?: string; unidad?: string }>;
 }) {
   const sp = await searchParams;
-  const [user, pricing, products, business] = await Promise.all([
+  const [user, pricing, products, business, availability] = await Promise.all([
     requireUser("/login?redirect_url=/cotizador"),
     getActivePricingCatalog(),
     listActiveProducts(),
     getBusinessSettings(),
+    getPublicAvailability(14),
   ]);
+
+  let linkedUnit: { id: string; label: string } | null = null;
+  if (sp.unidad && /^[0-9a-f-]{36}$/i.test(sp.unidad)) {
+    const [unit] = await getDb()
+      .select({
+        id: customerUnits.id,
+        customLabel: customerUnits.customLabel,
+        locationLabel: customerUnits.locationLabel,
+      })
+      .from(customerUnits)
+      .where(
+        and(eq(customerUnits.id, sp.unidad), eq(customerUnits.customerId, user.id))
+      )
+      .limit(1);
+    if (unit) {
+      linkedUnit = {
+        id: unit.id,
+        label: unit.locationLabel
+          ? `${unit.customLabel} (${unit.locationLabel})`
+          : unit.customLabel,
+      };
+    }
+  }
 
   const matchedProduct = sp.equipo
     ? products.find((p) => p.slug === sp.equipo)
@@ -83,6 +111,9 @@ export default async function CotizadorPage({
           b2bDiscountPercent={business.b2bDiscountPercent}
           volumeDiscountMinQty={business.volumeDiscountMinQty}
           volumeDiscountPercent={business.volumeDiscountPercent}
+          availabilityDays={availability.days}
+          hasFiscalProfile={Boolean(user.rfc && user.fiscalRegime && user.fiscalZipCode)}
+          linkedUnit={linkedUnit}
         />
       )}
     </div>

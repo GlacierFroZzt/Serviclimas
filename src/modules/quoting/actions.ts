@@ -4,18 +4,21 @@ import crypto from "node:crypto";
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { ScheduledSlot } from "@/core/config/constants";
 import { getDb } from "@/core/db";
 import { logger } from "@/core/observability/logger";
 import { requireUser } from "@/core/security/guards";
 import { checkRateLimit } from "@/core/security/rate-limit";
 import { toMoneyString } from "@/core/utils/format";
 import { getProductById } from "@/modules/catalog/service";
+import { customerUnits } from "@/modules/maintenance/schema";
 import {
   orderItems,
   orders,
   orderStatusHistory,
   type SiteSpecs,
 } from "@/modules/orders/schema";
+import { isSlotAvailableForBooking } from "@/modules/scheduling/service";
 import { calculateQuote } from "@/modules/pricing/calculator";
 import { evaluateCoverage } from "@/modules/pricing/geo";
 import { coupons } from "@/modules/pricing/schema";
@@ -65,6 +68,10 @@ export async function createQuoteAction(
     additionalNotes: String(formData.get("additionalNotes") ?? ""),
     lat: String(formData.get("lat") ?? ""),
     lng: String(formData.get("lng") ?? ""),
+    scheduledDate: String(formData.get("scheduledDate") ?? ""),
+    scheduledSlot: String(formData.get("scheduledSlot") ?? ""),
+    requiresInvoice: formData.get("requiresInvoice") === "on",
+    customerUnitId: String(formData.get("customerUnitId") ?? ""),
   });
 
   if (!parsed.success) {
@@ -120,6 +127,53 @@ export async function createQuoteAction(
         status: "error",
         message: "El equipo seleccionado ya no está disponible.",
       };
+    }
+
+    // Validate preferred schedule slot against real capacity when chosen
+    const preferredDate = parsed.data.scheduledDate;
+    const preferredSlot = parsed.data.scheduledSlot as ScheduledSlot | null;
+    if ((preferredDate && !preferredSlot) || (!preferredDate && preferredSlot)) {
+      return {
+        status: "error",
+        message:
+          "Si eliges fecha preferida, selecciona también el bloque horario (mañana o tarde).",
+      };
+    }
+    if (preferredDate && preferredSlot) {
+      const check = await isSlotAvailableForBooking(preferredDate, preferredSlot);
+      if (!check.available) {
+        return {
+          status: "error",
+          message: check.reason ?? "El horario seleccionado no está disponible.",
+        };
+      }
+    }
+
+    // Verify optional customer unit ownership (from /mis-equipos)
+    let linkedUnit: { id: string; label: string } | null = null;
+    if (parsed.data.customerUnitId) {
+      const [unit] = await getDb()
+        .select({
+          id: customerUnits.id,
+          customLabel: customerUnits.customLabel,
+          locationLabel: customerUnits.locationLabel,
+        })
+        .from(customerUnits)
+        .where(
+          and(
+            eq(customerUnits.id, parsed.data.customerUnitId),
+            eq(customerUnits.customerId, user.id)
+          )
+        )
+        .limit(1);
+      if (unit) {
+        linkedUnit = {
+          id: unit.id,
+          label: unit.locationLabel
+            ? `${unit.customLabel} (${unit.locationLabel})`
+            : unit.customLabel,
+        };
+      }
     }
 
     // Match optional extras strictly against active pricing_rules whitelist
@@ -214,6 +268,12 @@ export async function createQuoteAction(
             })),
           }
         : {}),
+      ...(linkedUnit
+        ? {
+            customerUnitId: linkedUnit.id,
+            customerUnitLabel: linkedUnit.label,
+          }
+        : {}),
     };
 
     const tempFolio = `TMP-${crypto.randomUUID()}`;
@@ -269,6 +329,9 @@ export async function createQuoteAction(
           extrasSubtotalMxn: toMoneyString(calculation.extrasSubtotalMxn),
           discountMxn: toMoneyString(calculation.discountMxn),
           totalMxn: toMoneyString(calculation.totalMxn),
+          scheduledDate: preferredDate,
+          scheduledSlot: preferredSlot,
+          requiresInvoice: parsed.data.requiresInvoice,
         })
         .returning({ id: orders.id });
 
@@ -324,6 +387,7 @@ export async function createQuoteAction(
     revalidatePath("/perfil");
     revalidatePath("/admin");
     revalidatePath("/admin/ordenes");
+    revalidatePath("/admin/agenda");
     revalidatePath("/admin/cupones");
   } catch (err) {
     if (err instanceof Error && err.message === "COUPON_EXHAUSTED") {

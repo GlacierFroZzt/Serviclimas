@@ -32,6 +32,9 @@ importers:
       '@vercel/functions':
         specifier: ^4.0.1
         version: 4.0.1
+      '@vercel/schedules':
+        specifier: ^0.0.4
+        version: 0.0.4
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -1576,6 +1579,10 @@ packages:
 
   '@vercel/routing-utils@6.6.2':
     resolution: {integrity: sha512-1oc/cxtSf8v/LXxvHhdMGCqSXSBLhkyCxd2fXNoGYJ/nk9VRtyQvfFkREYdUU+C4Dyi5rgcx6+Kznv6ooGndZg==}
+
+  '@vercel/schedules@0.0.4':
+    resolution: {integrity: sha512-z3HTqj+6+z8WWZoZFxBT59nYTUc4yMfWGitzEY1fuHrljBAr6gXMQmXSUULkAIl4Dr96mk+/P6XMVfYTS1WUaQ==}
+    engines: {node: '>=20.0.0'}
 
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
@@ -4333,6 +4340,10 @@ snapshots:
       path-to-regexp-updated: path-to-regexp@6.3.0
     optionalDependencies:
       ajv: 6.15.0
+
+  '@vercel/schedules@0.0.4':
+    dependencies:
+      '@vercel/oidc': 3.8.10
 
   '@vitest/mocker@5.1.2(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))':
     dependencies:

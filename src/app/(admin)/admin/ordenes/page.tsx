@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Calendar,
+  Download,
   MapPin,
   Search,
   SlidersHorizontal,
@@ -20,8 +21,10 @@ import {
   formatMxn,
 } from "@/core/utils/format";
 import { AdminNav } from "@/modules/admin/components/admin-nav";
-import { listOrdersForAdmin } from "@/modules/admin/service";
-import { countPendingReviews } from "@/modules/reviews/service";
+import {
+  getAdminNavCounts,
+  listOrdersForAdmin,
+} from "@/modules/admin/service";
 
 export const dynamic = "force-dynamic";
 
@@ -52,9 +55,9 @@ export default async function AdminOrdenesPage({
   const query = sp.q ?? "";
   const page = Math.max(1, Number.parseInt(sp.p ?? "1", 10) || 1);
 
-  const [result, pendingReviews] = await Promise.all([
+  const [result, navCounts] = await Promise.all([
     listOrdersForAdmin({ status: validStatus, query, page, pageSize: 20 }),
-    countPendingReviews(),
+    getAdminNavCounts(),
   ]);
 
   const buildUrl = (next: { estatus?: string; q?: string; p?: number }) => {
@@ -68,7 +71,7 @@ export default async function AdminOrdenesPage({
 
   return (
     <div className="min-h-screen bg-[#09090b]">
-      <AdminNav active="orders" pendingReviews={pendingReviews} />
+      <AdminNav active="orders" {...navCounts} />
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -102,6 +105,45 @@ export default async function AdminOrdenesPage({
             </button>
           </form>
         </div>
+
+        {/* CSV Export bar */}
+        <form
+          action="/api/admin/orders/export"
+          method="GET"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#27272a] bg-[#121215] px-4 py-3 text-xs"
+        >
+          <span className="font-bold text-zinc-300">
+            Exportar órdenes a CSV (Excel)
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {validStatus !== "all" && validStatus !== "activas" && (
+              <input type="hidden" name="estatus" value={validStatus} />
+            )}
+            <label className="inline-flex items-center gap-1 text-[10px] text-zinc-400">
+              Desde
+              <input
+                type="date"
+                name="desde"
+                className="input-oscuro h-7 px-2 text-[11px]"
+              />
+            </label>
+            <label className="inline-flex items-center gap-1 text-[10px] text-zinc-400">
+              Hasta
+              <input
+                type="date"
+                name="hasta"
+                className="input-oscuro h-7 px-2 text-[11px]"
+              />
+            </label>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-white transition hover:border-[#dc2626] cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-[#dc2626]" />
+              Descargar CSV
+            </button>
+          </div>
+        </form>
 
         {/* Status tabs */}
         <div className="flex flex-wrap gap-1.5 border-b border-[#27272a] pb-3">

@@ -12,6 +12,7 @@ export const createReviewSchema = z.object({
     .trim()
     .min(10, "Cuéntanos un poco más (mínimo 10 caracteres)")
     .max(400, "Máximo 400 caracteres"),
+  orderToken: z.string().trim().max(100).optional().default(""),
 });
 
 export const moderateReviewSchema = z.object({

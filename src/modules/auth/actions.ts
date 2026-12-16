@@ -33,6 +33,10 @@ export async function updateProfileAction(
     accountType: String(formData.get("accountType") ?? "particular"),
     companyName: String(formData.get("companyName") ?? ""),
     rfc: String(formData.get("rfc") ?? ""),
+    fiscalRegime: String(formData.get("fiscalRegime") ?? ""),
+    fiscalZipCode: String(formData.get("fiscalZipCode") ?? ""),
+    cfdiUse: String(formData.get("cfdiUse") ?? ""),
+    billingEmail: String(formData.get("billingEmail") ?? ""),
     defaultAddress: String(formData.get("defaultAddress") ?? ""),
   });
 

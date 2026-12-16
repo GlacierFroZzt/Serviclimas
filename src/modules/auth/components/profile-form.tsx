@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Building2, Save, User } from "lucide-react";
+import { Building2, FileText, Save, User } from "lucide-react";
+import { SAT_CFDI_USES, SAT_FISCAL_REGIMES } from "@/core/config/constants";
 import { cn } from "@/core/utils/cn";
 import {
   updateProfileAction,
@@ -16,6 +17,10 @@ interface ProfileFormProps {
     role: string;
     companyName: string | null;
     rfc: string | null;
+    fiscalRegime: string | null;
+    fiscalZipCode: string | null;
+    cfdiUse: string | null;
+    billingEmail: string | null;
     defaultAddress: string | null;
   };
 }
@@ -135,7 +140,19 @@ export function ProfileForm({ initial }: ProfileFormProps) {
         />
       </div>
 
-      {!isStaff && accountType === "empresa" && (
+      <div className="space-y-4 rounded-xl border border-[#27272a] bg-[#0c0c0e]/70 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-zinc-300">
+            <FileText className="h-3.5 w-3.5 text-[#dc2626]" />
+            Datos de facturación CFDI (opcional)
+          </span>
+          <span className="text-[10px] text-zinc-500">
+            {accountType === "empresa" && !isStaff
+              ? "Razón social requerida para empresa"
+              : "Solo si solicitas factura"}
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="profile-company" className="label-formulario mb-1.5">
@@ -157,7 +174,7 @@ export function ProfileForm({ initial }: ProfileFormProps) {
           </div>
           <div>
             <label htmlFor="profile-rfc" className="label-formulario mb-1.5">
-              RFC (opcional)
+              RFC
             </label>
             <input
               id="profile-rfc"
@@ -174,8 +191,82 @@ export function ProfileForm({ initial }: ProfileFormProps) {
               </p>
             )}
           </div>
+          <div>
+            <label htmlFor="profile-regime" className="label-formulario mb-1.5">
+              Régimen fiscal
+            </label>
+            <select
+              id="profile-regime"
+              name="fiscalRegime"
+              defaultValue={initial.fiscalRegime ?? ""}
+              className="input-oscuro w-full text-xs"
+            >
+              <option value="">Sin especificar</option>
+              {SAT_FISCAL_REGIMES.map((r) => (
+                <option key={r.code} value={r.code}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="profile-cfdi" className="label-formulario mb-1.5">
+              Uso CFDI
+            </label>
+            <select
+              id="profile-cfdi"
+              name="cfdiUse"
+              defaultValue={initial.cfdiUse ?? ""}
+              className="input-oscuro w-full text-xs"
+            >
+              <option value="">Sin especificar</option>
+              {SAT_CFDI_USES.map((u) => (
+                <option key={u.code} value={u.code}>
+                  {u.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="profile-zip" className="label-formulario mb-1.5">
+              Código postal fiscal
+            </label>
+            <input
+              id="profile-zip"
+              name="fiscalZipCode"
+              type="text"
+              inputMode="numeric"
+              maxLength={5}
+              defaultValue={initial.fiscalZipCode ?? ""}
+              placeholder="67300"
+              className="input-oscuro w-full font-mono text-sm"
+            />
+            {state.fieldErrors?.fiscalZipCode?.[0] && (
+              <p className="mt-1 text-[11px] text-rose-400">
+                {state.fieldErrors.fiscalZipCode[0]}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor="profile-bmail" className="label-formulario mb-1.5">
+              Correo para factura (opcional)
+            </label>
+            <input
+              id="profile-bmail"
+              name="billingEmail"
+              type="email"
+              defaultValue={initial.billingEmail ?? ""}
+              placeholder={initial.email}
+              className="input-oscuro w-full text-sm"
+            />
+            {state.fieldErrors?.billingEmail?.[0] && (
+              <p className="mt-1 text-[11px] text-rose-400">
+                {state.fieldErrors.billingEmail[0]}
+              </p>
+            )}
+          </div>
         </div>
-      )}
+      </div>
 
       <div>
         <label htmlFor="profile-address" className="label-formulario mb-1.5">

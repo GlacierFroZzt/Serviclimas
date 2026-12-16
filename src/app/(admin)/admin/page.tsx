@@ -2,16 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  BarChart3,
   Calendar,
   CheckSquare,
   MapPin,
   SlidersHorizontal,
+  TrendingUp,
 } from "lucide-react";
 import { requireAdmin } from "@/core/security/guards";
 import { OrderStatusBadge } from "@/core/ui/status-badge";
 import { formatDateOnly, formatMxn } from "@/core/utils/format";
 import { AdminNav } from "@/modules/admin/components/admin-nav";
-import { getAdminDashboardData } from "@/modules/admin/service";
+import {
+  getAdminAnalytics,
+  getAdminDashboardData,
+} from "@/modules/admin/service";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +26,19 @@ export const metadata: Metadata = {
 
 export default async function AdminDashboardPage() {
   await requireAdmin();
-  const { metrics, activeOrders } = await getAdminDashboardData();
+  const [{ metrics, activeOrders }, analytics] = await Promise.all([
+    getAdminDashboardData(),
+    getAdminAnalytics(),
+  ]);
+
+  const maxMonthRevenue = Math.max(
+    1,
+    ...analytics.monthlySeries.map((m) => m.bookedRevenue)
+  );
+  const maxServiceCount = Math.max(
+    1,
+    ...analytics.serviceBreakdown.map((s) => s.orderCount)
+  );
 
   return (
     <div className="min-h-screen bg-[#09090b]">
@@ -29,6 +46,7 @@ export default async function AdminDashboardPage() {
         active="dashboard"
         pendingReviews={metrics.pendingReviews}
         pendingPayments={metrics.pendingPayments}
+        pendingReminders={metrics.pendingReminders}
       />
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
@@ -93,6 +111,147 @@ export default async function AdminDashboardPage() {
               {metrics.pendingReviews}
             </span>
           </Link>
+        </section>
+
+        {/* Analytics KPIs */}
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-[#27272a] bg-[#121215] p-5">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+              Cobrado este mes
+            </span>
+            <span className="mt-1 block font-mono text-xl font-black text-emerald-400">
+              {formatMxn(analytics.currentMonthCollectedMxn)}
+            </span>
+            <span className="mt-0.5 block text-[10px] text-zinc-500">
+              Cotizado mes: {formatMxn(analytics.currentMonthBookedMxn)}
+            </span>
+          </div>
+          <div className="rounded-xl border border-[#27272a] bg-[#121215] p-5">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+              Ticket promedio
+            </span>
+            <span className="mt-1 block font-mono text-xl font-black text-white">
+              {formatMxn(analytics.avgTicketMxn)}
+            </span>
+            <span className="mt-0.5 block text-[10px] text-zinc-500">
+              Sobre órdenes completadas
+            </span>
+          </div>
+          <div className="rounded-xl border border-[#27272a] bg-[#121215] p-5">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+              Tasa de conversión
+            </span>
+            <span className="mt-1 block font-mono text-xl font-black text-white">
+              {analytics.conversionRatePct.toFixed(1)}%
+            </span>
+            <span className="mt-0.5 block text-[10px] text-zinc-500">
+              {metrics.completedCount} de {metrics.totalOrders} totales
+            </span>
+          </div>
+          <Link
+            href="/admin/recordatorios"
+            className="rounded-xl border border-[#27272a] border-l-4 border-l-indigo-500 bg-[#121215] p-5 transition hover:border-zinc-600"
+          >
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+              Avisos pendientes
+            </span>
+            <span className="mt-1 block text-xl font-black text-indigo-300">
+              {metrics.pendingReminders}
+            </span>
+            <span className="mt-0.5 block text-[10px] text-zinc-500">
+              Citas, mantto. y reseñas →
+            </span>
+          </Link>
+        </section>
+
+        {/* Charts: monthly revenue & services breakdown */}
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="space-y-4 rounded-xl border border-[#27272a] bg-[#121215] p-5 lg:col-span-7">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-zinc-300">
+                <TrendingUp className="h-3.5 w-3.5 text-[#dc2626]" />
+                Ingresos por mes (últimos 6 meses)
+              </h2>
+              <span className="text-[10px] text-zinc-500">
+                Rojo: cotizado · Verde: cobrado
+              </span>
+            </div>
+            <div className="grid h-44 grid-cols-6 items-end gap-3 pt-4">
+              {analytics.monthlySeries.map((m) => {
+                const bookedPct = Math.max(
+                  m.bookedRevenue > 0 ? 6 : 0,
+                  Math.round((m.bookedRevenue / maxMonthRevenue) * 100)
+                );
+                const collectedPct = Math.max(
+                  m.collectedRevenue > 0 ? 6 : 0,
+                  Math.round((m.collectedRevenue / maxMonthRevenue) * 100)
+                );
+                return (
+                  <div
+                    key={m.key}
+                    className="flex h-full flex-col items-center justify-end gap-1.5"
+                    title={`${m.label}: Cotizado ${formatMxn(m.bookedRevenue)} · Cobrado ${formatMxn(m.collectedRevenue)} (${m.orderCount} órdenes)`}
+                  >
+                    <div className="flex h-32 w-full items-end justify-center gap-1">
+                      <div
+                        className="w-3 rounded-t bg-[#dc2626]/80 transition-all"
+                        style={{ height: `${bookedPct}%` }}
+                      />
+                      <div
+                        className="w-3 rounded-t bg-emerald-500/80 transition-all"
+                        style={{ height: `${collectedPct}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-bold text-zinc-400">
+                      {m.label}
+                    </span>
+                    <span className="font-mono text-[9px] text-zinc-500">
+                      {m.orderCount} órd.
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-4 rounded-xl border border-[#27272a] bg-[#121215] p-5 lg:col-span-5">
+            <h2 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-zinc-300">
+              <BarChart3 className="h-3.5 w-3.5 text-[#dc2626]" />
+              Servicios más solicitados
+            </h2>
+            {analytics.serviceBreakdown.length === 0 ? (
+              <p className="py-10 text-center text-xs text-zinc-500">
+                Aún no hay órdenes para graficar.
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {analytics.serviceBreakdown.map((s) => {
+                  const pct = Math.max(
+                    8,
+                    Math.round((s.orderCount / maxServiceCount) * 100)
+                  );
+                  return (
+                    <li key={s.serviceName} className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="truncate font-semibold text-zinc-200">
+                          {s.serviceName}
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] text-zinc-400">
+                          {s.orderCount} · {formatMxn(s.revenue)}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+                        <div
+                          className="h-full rounded-full bg-[#dc2626]"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </section>
 
         {/* Active queue */}

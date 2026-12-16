@@ -9,6 +9,7 @@ import { requireAdmin, requireUser } from "@/core/security/guards";
 import { checkRateLimit } from "@/core/security/rate-limit";
 import { toMoneyNumber, toMoneyString } from "@/core/utils/format";
 import { recordAuditLog } from "@/modules/admin/audit";
+import { syncCustomerUnitsOnOrderCompleted } from "@/modules/maintenance/service";
 import { derivePaymentStatus } from "@/modules/payments/summary";
 import { orders, orderStatusHistory } from "./schema";
 import {
@@ -117,6 +118,7 @@ export async function adminUpdateOrderAction(
     status: String(formData.get("status") ?? ""),
     scheduledDate: String(formData.get("scheduledDate") ?? ""),
     scheduledSlot: String(formData.get("scheduledSlot") ?? ""),
+    technicianId: String(formData.get("technicianId") ?? ""),
     serviceSubtotalMxn: formData.get("serviceSubtotalMxn"),
     extrasSubtotalMxn: formData.get("extrasSubtotalMxn"),
     discountMxn: formData.get("discountMxn"),
@@ -164,6 +166,8 @@ export async function adminUpdateOrderAction(
         : derivePaymentStatus({ totalMxn: total, paidMxn });
 
     const statusChanged = existing.status !== parsed.data.status;
+    const isCompleting =
+      parsed.data.status === "completado" && existing.status !== "completado";
 
     await db.transaction(async (tx) => {
       await tx
@@ -173,6 +177,10 @@ export async function adminUpdateOrderAction(
           paymentStatus: nextPaymentStatus,
           scheduledDate: parsed.data.scheduledDate,
           scheduledSlot: parsed.data.scheduledSlot as ScheduledSlot | null,
+          technicianId: parsed.data.technicianId,
+          completedAt: isCompleting
+            ? existing.completedAt ?? new Date()
+            : existing.completedAt,
           serviceSubtotalMxn: toMoneyString(serviceSubtotal),
           extrasSubtotalMxn: toMoneyString(extrasSubtotal),
           discountMxn: toMoneyString(discount),
@@ -199,6 +207,16 @@ export async function adminUpdateOrderAction(
               : null),
         });
       }
+
+      if (isCompleting) {
+        await syncCustomerUnitsOnOrderCompleted(tx, {
+          orderId: existing.id,
+          customerId: existing.customerId,
+          serviceTypeId: existing.serviceTypeId,
+          unitQuantity: existing.unitQuantity,
+          siteSpecs: existing.siteSpecs,
+        });
+      }
     });
 
     await recordAuditLog({
@@ -217,9 +235,12 @@ export async function adminUpdateOrderAction(
 
     revalidatePath("/admin");
     revalidatePath("/admin/ordenes");
+    revalidatePath("/admin/agenda");
     revalidatePath(`/admin/ordenes/${existing.id}`);
     revalidatePath("/perfil");
     revalidatePath(`/ordenes/${existing.id}`);
+    revalidatePath("/mis-equipos");
+    revalidatePath("/tecnico");
 
     return {
       status: "success",

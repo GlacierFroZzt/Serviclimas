@@ -88,6 +88,28 @@ export function buildGoogleMapsUrl(lat: number, lng: number): string {
   )}`;
 }
 
+export function buildWazeUrl(lat: number, lng: number): string {
+  return `https://waze.com/ul?ll=${encodeURIComponent(
+    `${lat.toFixed(6)},${lng.toFixed(6)}`
+  )}&navigate=yes`;
+}
+
+export function addDaysIso(isoDate: string, days: number): string {
+  const [y, m, d] = isoDate.split("-").map((n) => Number.parseInt(n, 10));
+  const dt = new Date(Date.UTC(y, m - 1, d + days, 12, 0, 0));
+  return dt.toISOString().slice(0, 10);
+}
+
+export function addMonthsIso(isoDate: string, months: number): string {
+  const [y, m, d] = isoDate.split("-").map((n) => Number.parseInt(n, 10));
+  const target = new Date(Date.UTC(y, m - 1 + months, 1, 12, 0, 0));
+  const lastDay = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0, 12, 0, 0)
+  ).getUTCDate();
+  target.setUTCDate(Math.min(d, lastDay));
+  return target.toISOString().slice(0, 10);
+}
+
 export function todayInLocalIso(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: BRAND_TIMEZONE,

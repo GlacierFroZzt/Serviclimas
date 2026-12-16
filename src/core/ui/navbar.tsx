@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calculator, ShieldCheck, User } from "lucide-react";
+import { AirVent, Calculator, ShieldCheck, User, Wrench } from "lucide-react";
 import { getCurrentAppUser } from "@/modules/auth/service";
 import { getBusinessSettings } from "@/modules/settings/service";
 import { LogoutButton } from "./logout-button";
@@ -66,6 +66,22 @@ export async function PublicNavbar() {
                   <span className="hidden sm:inline">Admin</span>
                 </Link>
               )}
+              {(user.role === "tecnico" || user.role === "admin") && (
+                <Link
+                  href="/tecnico"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-200 transition hover:border-[#dc2626] hover:text-white"
+                >
+                  <Wrench className="h-3.5 w-3.5 text-[#dc2626]" />
+                  <span className="hidden md:inline">Técnico</span>
+                </Link>
+              )}
+              <Link
+                href="/mis-equipos"
+                className="hidden items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs font-bold text-zinc-200 transition hover:border-zinc-600 hover:text-white sm:inline-flex"
+              >
+                <AirVent className="h-3.5 w-3.5 text-[#dc2626]" />
+                <span className="hidden md:inline">Mis Equipos</span>
+              </Link>
               <Link
                 href="/perfil"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-[#27272a] px-3.5 py-2 text-xs font-bold text-white shadow-md transition hover:bg-zinc-700"

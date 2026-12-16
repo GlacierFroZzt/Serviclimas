@@ -1,9 +1,12 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
+  Calendar,
   Crosshair,
+  FileText,
   Loader2,
   LocateFixed,
   MapPin,
@@ -14,7 +17,11 @@ import {
   Tag,
   X,
 } from "lucide-react";
-import { FAULT_SYMPTOMS } from "@/core/config/constants";
+import {
+  FAULT_SYMPTOMS,
+  SCHEDULED_SLOT_LABELS,
+  type ScheduledSlot,
+} from "@/core/config/constants";
 import { LeafletMap } from "@/core/ui/leaflet-map";
 import { formatMxn } from "@/core/utils/format";
 import type { ProductDto } from "@/modules/catalog/service";
@@ -29,6 +36,7 @@ import {
   createQuoteAction,
   type QuoteActionState,
 } from "@/modules/quoting/actions";
+import type { DayAvailability } from "@/modules/scheduling/availability";
 
 interface QuoteWizardProps {
   pricing: PricingCatalog;
@@ -41,6 +49,9 @@ interface QuoteWizardProps {
   b2bDiscountPercent: number;
   volumeDiscountMinQty: number;
   volumeDiscountPercent: number;
+  availabilityDays: DayAvailability[];
+  hasFiscalProfile: boolean;
+  linkedUnit?: { id: string; label: string } | null;
 }
 
 interface GeocodeSuggestion {
@@ -62,6 +73,9 @@ export function QuoteWizard({
   b2bDiscountPercent,
   volumeDiscountMinQty,
   volumeDiscountPercent,
+  availabilityDays,
+  hasFiscalProfile,
+  linkedUnit,
 }: QuoteWizardProps) {
   const defaultService =
     pricing.services.find((s) => s.id === initialServiceId) ??
@@ -105,6 +119,13 @@ export function QuoteWizard({
     text: string;
   } | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
+  const [preferredDate, setPreferredDate] = useState("");
+  const [preferredSlot, setPreferredSlot] = useState<ScheduledSlot | "">("");
+
+  const selectedDayAvailability = useMemo(
+    () => availabilityDays.find((d) => d.date === preferredDate) ?? null,
+    [availabilityDays, preferredDate]
+  );
 
   const [state, action, pending] = useActionState(
     createQuoteAction,
@@ -308,6 +329,11 @@ export function QuoteWizard({
       <input type="hidden" name="unitQuantity" value={unitQuantity} />
       <input type="hidden" name="extrasJson" value={extrasJson} />
       <input type="hidden" name="couponCode" value={appliedCoupon?.code ?? ""} />
+      <input type="hidden" name="scheduledDate" value={preferredDate} />
+      <input type="hidden" name="scheduledSlot" value={preferredSlot} />
+      {linkedUnit && (
+        <input type="hidden" name="customerUnitId" value={linkedUnit.id} />
+      )}
 
       {/* Left column: service, units, specs, extras, address */}
       <div className="space-y-5 rounded-xl border border-[#27272a] bg-[#16161a] p-6 lg:col-span-5">
@@ -581,10 +607,122 @@ export function QuoteWizard({
             name="additionalNotes"
             rows={2}
             maxLength={300}
+            defaultValue={
+              linkedUnit ? `Servicio para equipo: ${linkedUnit.label}.` : ""
+            }
             placeholder="Ej. Hay reja alta, llevar escalera de extensión..."
             className="input-oscuro w-full text-sm"
           />
         </div>
+
+        {/* Preferred date & slot (optional, live availability) */}
+        <div className="space-y-3 rounded-xl border border-[#27272a] bg-[#16161a] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="label-formulario flex items-center gap-1.5">
+              <Calendar className="h-3 w-3 text-[#dc2626]" />
+              Fecha y horario preferido (opcional)
+            </span>
+            {(preferredDate || preferredSlot) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPreferredDate("");
+                  setPreferredSlot("");
+                }}
+                className="text-[10px] font-bold text-zinc-400 hover:text-white cursor-pointer"
+              >
+                Limpiar
+              </button>
+            )}
+          </div>
+          <select
+            aria-label="Fecha preferida de visita"
+            value={preferredDate}
+            onChange={(e) => {
+              setPreferredDate(e.target.value);
+              setPreferredSlot("");
+            }}
+            className="input-oscuro w-full text-xs"
+          >
+            <option value="">Coordinar fecha después por WhatsApp</option>
+            {availabilityDays
+              .filter((d) => !d.isSunday)
+              .map((day) => {
+                const anyOpen = day.manana.available || day.tarde.available;
+                return (
+                  <option key={day.date} value={day.date} disabled={!anyOpen}>
+                    {day.label} {anyOpen ? "" : "(Sin disponibilidad)"}
+                  </option>
+                );
+              })}
+          </select>
+
+          {selectedDayAvailability && (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {(["manana", "tarde"] as const).map((slotKey) => {
+                const info = selectedDayAvailability[slotKey];
+                const isSelected = preferredSlot === slotKey;
+                return (
+                  <button
+                    key={slotKey}
+                    type="button"
+                    disabled={!info.available}
+                    onClick={() => setPreferredSlot(slotKey)}
+                    className={`rounded-lg border px-3 py-2 text-left text-[11px] transition ${
+                      !info.available
+                        ? "cursor-not-allowed border-zinc-800 bg-zinc-950/60 text-zinc-600"
+                        : isSelected
+                          ? "border-[#dc2626] bg-red-950/50 text-white cursor-pointer"
+                          : "border-zinc-800 bg-[#0c0c0e] text-zinc-300 hover:border-zinc-600 cursor-pointer"
+                    }`}
+                  >
+                    <span className="block font-bold">
+                      {SCHEDULED_SLOT_LABELS[slotKey]}
+                    </span>
+                    <span className="text-[10px] text-zinc-400">
+                      {info.available
+                        ? `Disponible (${info.remaining} ${
+                            info.remaining === 1 ? "lugar" : "lugares"
+                          })`
+                        : "Lleno"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <p className="text-[10px] text-zinc-500">
+            La cita queda sujeta a confirmación final con nuestro equipo.
+          </p>
+        </div>
+
+        {/* Optional CFDI invoice request */}
+        <label className="flex items-start gap-2.5 rounded-xl border border-[#27272a] bg-[#16161a] p-3.5 text-xs text-zinc-300 cursor-pointer">
+          <input
+            type="checkbox"
+            name="requiresInvoice"
+            className="mt-0.5 h-4 w-4 accent-[#dc2626]"
+          />
+          <span>
+            <span className="inline-flex items-center gap-1 font-bold text-white">
+              <FileText className="h-3.5 w-3.5 text-[#dc2626]" />
+              Requiero factura CFDI
+            </span>
+            <span className="mt-0.5 block text-[10px] text-zinc-400">
+              {hasFiscalProfile
+                ? "Usaremos los datos fiscales guardados en tu perfil."
+                : (
+                  <>
+                    Recuerda completar tu RFC y régimen fiscal en{" "}
+                    <Link href="/perfil" className="text-red-400 hover:underline">
+                      Mi Perfil
+                    </Link>
+                    .
+                  </>
+                )}
+            </span>
+          </span>
+        </label>
       </div>
 
       {/* Right column: map + geocoding + coupon + live breakdown */}

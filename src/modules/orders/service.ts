@@ -1,4 +1,5 @@
 import { and, asc, desc, eq } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "@/core/db";
 import { users } from "@/modules/auth/schema";
 import { serviceTypes } from "@/modules/pricing/schema";
@@ -26,6 +27,7 @@ export interface OrderSummaryDto {
 export interface OrderDetailDto {
   order: OrderRecord;
   serviceName: string;
+  technicianName: string | null;
   customer: {
     id: string;
     name: string;
@@ -33,6 +35,11 @@ export interface OrderDetailDto {
     phone: string;
     role: string;
     companyName: string | null;
+    rfc: string | null;
+    fiscalRegime: string | null;
+    fiscalZipCode: string | null;
+    cfdiUse: string | null;
+    billingEmail: string | null;
   };
   items: OrderItemRecord[];
   history: OrderStatusHistoryRecord[];
@@ -71,10 +78,12 @@ export async function getOrderDetail(params: {
     ? and(eq(orders.id, params.orderId), eq(orders.customerId, params.customerId))
     : eq(orders.id, params.orderId);
 
+  const techUsers = alias(users, "detail_tech_users");
   const [row] = await db
     .select({
       order: orders,
       serviceName: serviceTypes.name,
+      technicianName: techUsers.name,
       customer: {
         id: users.id,
         name: users.name,
@@ -82,11 +91,17 @@ export async function getOrderDetail(params: {
         phone: users.phone,
         role: users.role,
         companyName: users.companyName,
+        rfc: users.rfc,
+        fiscalRegime: users.fiscalRegime,
+        fiscalZipCode: users.fiscalZipCode,
+        cfdiUse: users.cfdiUse,
+        billingEmail: users.billingEmail,
       },
     })
     .from(orders)
     .innerJoin(serviceTypes, eq(orders.serviceTypeId, serviceTypes.id))
     .innerJoin(users, eq(orders.customerId, users.id))
+    .leftJoin(techUsers, eq(orders.technicianId, techUsers.id))
     .where(whereClause)
     .limit(1);
 
@@ -108,6 +123,7 @@ export async function getOrderDetail(params: {
   return {
     order: row.order,
     serviceName: row.serviceName,
+    technicianName: row.technicianName,
     customer: row.customer,
     items,
     history,

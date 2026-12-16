@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
+  BadgeCheck,
   Calendar,
   Clock,
   FileDown,
   MapPin,
   MessageCircle,
+  Star,
 } from "lucide-react";
 import {
   ORDER_STATUS_META,
@@ -32,6 +34,8 @@ import { ClientPaymentPanel } from "@/modules/payments/components/client-payment
 import { listPaymentsForOrder } from "@/modules/payments/service";
 import { computePaymentSummary } from "@/modules/payments/summary";
 import { getBusinessSettings } from "@/modules/settings/service";
+import { EvidenceGallery } from "@/modules/technicians/components/evidence-gallery";
+import { listEvidenceForOrder } from "@/modules/technicians/service";
 
 export const dynamic = "force-dynamic";
 
@@ -51,10 +55,11 @@ export default async function DetalleOrdenPage({
   }
 
   const user = await requireUser(`/login?redirect_url=/ordenes/${orderId}`);
-  const [detail, business, orderPayments] = await Promise.all([
+  const [detail, business, orderPayments, evidence] = await Promise.all([
     getOrderDetail({ orderId, customerId: user.id }),
     getBusinessSettings(),
     listPaymentsForOrder(orderId),
+    listEvidenceForOrder(orderId),
   ]);
 
   if (!detail) {
@@ -128,6 +133,21 @@ export default async function DetalleOrdenPage({
           <span>Descargar cotización PDF</span>
         </a>
         <CopyTrackingButton token={order.trackingToken} />
+        {order.status === "completado" && (
+          <Link
+            href={`/resenas/orden/${order.trackingToken}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-800 bg-amber-950/40 px-3 py-2 text-[11px] font-bold text-amber-200 transition hover:bg-amber-900/50"
+          >
+            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <span>Dejar reseña verificada</span>
+          </Link>
+        )}
+        {order.requiresInvoice && (
+          <span className="inline-flex items-center gap-1 rounded-lg border border-blue-900 bg-blue-950/40 px-2.5 py-2 text-[10px] font-bold text-blue-300">
+            <BadgeCheck className="h-3.5 w-3.5" />
+            CFDI solicitado
+          </span>
+        )}
         {order.distanceKm && (
           <span className="rounded-lg border border-zinc-800 bg-[#16161a] px-3 py-2 font-mono text-[10px] text-zinc-400">
             Distancia: {order.distanceKm} km
@@ -335,6 +355,16 @@ export default async function DetalleOrdenPage({
           createdAt: p.createdAt.toISOString(),
         }))}
       />
+
+      {/* Evidence & signature gallery */}
+      {evidence.length > 0 && (
+        <section className="space-y-3 rounded-xl border border-[#27272a] bg-[#16161a] p-6">
+          <h2 className="border-b border-[#27272a] pb-2 text-xs font-extrabold uppercase tracking-wider text-zinc-400">
+            Evidencias y firma del servicio ({evidence.length})
+          </h2>
+          <EvidenceGallery items={evidence} />
+        </section>
+      )}
 
       {/* Cancellation */}
       {canClientCancelOrder(order.status) && <CancelOrderForm orderId={order.id} />}

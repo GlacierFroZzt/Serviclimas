@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  AirVent,
   Calendar,
   ChevronRight,
   FolderOpen,
@@ -46,11 +47,20 @@ export default async function PerfilPage() {
               </h1>
             </div>
           </div>
-          {!user.phone && (
-            <span className="rounded-full border border-amber-800 bg-amber-950/50 px-3 py-1 text-[10px] font-bold text-amber-300">
-              Agrega tu teléfono para confirmar visitas
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {!user.phone && (
+              <span className="rounded-full border border-amber-800 bg-amber-950/50 px-3 py-1 text-[10px] font-bold text-amber-300">
+                Agrega tu teléfono para confirmar visitas
+              </span>
+            )}
+            <Link
+              href="/mis-equipos"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-bold text-white transition hover:border-[#dc2626]"
+            >
+              <AirVent className="h-3.5 w-3.5 text-[#dc2626]" />
+              Mis equipos
+            </Link>
+          </div>
         </div>
 
         <ProfileForm
@@ -61,6 +71,10 @@ export default async function PerfilPage() {
             role: user.role,
             companyName: user.companyName,
             rfc: user.rfc,
+            fiscalRegime: user.fiscalRegime,
+            fiscalZipCode: user.fiscalZipCode,
+            cfdiUse: user.cfdiUse,
+            billingEmail: user.billingEmail,
             defaultAddress: user.defaultAddress,
           }}
         />

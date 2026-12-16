@@ -1,5 +1,6 @@
 import {
   bigint,
+  boolean,
   date,
   doublePrecision,
   index,
@@ -38,6 +39,8 @@ export interface SiteSpecs {
   distanceKm?: number;
   outOfStandardCoverage?: boolean;
   selectedExtras?: SelectedExtraSpec[];
+  customerUnitId?: string;
+  customerUnitLabel?: string;
 }
 
 export const orders = pgTable(
@@ -97,6 +100,8 @@ export const orders = pgTable(
       .default("0.00"),
     scheduledDate: date("scheduled_date"),
     scheduledSlot: text("scheduled_slot").$type<ScheduledSlot>(),
+    requiresInvoice: boolean("requires_invoice").notNull().default(false),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
     internalNotes: text("internal_notes"),
     cancellationReason: text("cancellation_reason"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -110,6 +115,7 @@ export const orders = pgTable(
     index("orders_customer_created_idx").on(table.customerId, table.createdAt),
     index("orders_status_created_idx").on(table.status, table.createdAt),
     index("orders_scheduled_date_idx").on(table.scheduledDate),
+    index("orders_technician_date_idx").on(table.technicianId, table.scheduledDate),
   ]
 );
 

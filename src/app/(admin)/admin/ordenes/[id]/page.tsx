@@ -7,6 +7,7 @@ import {
   Clock,
   FileDown,
   FileText,
+  HardHat,
   Landmark,
   MapPin,
   MessageCircle,
@@ -31,19 +32,21 @@ import {
   toMoneyNumber,
 } from "@/core/utils/format";
 import { AdminNav } from "@/modules/admin/components/admin-nav";
+import { getAdminNavCounts } from "@/modules/admin/service";
 import { buildAdminStatusWhatsAppUrl } from "@/modules/notifications/whatsapp";
 import { AdminOrderForm } from "@/modules/orders/components/admin-order-form";
 import { CopyTrackingButton } from "@/modules/orders/components/copy-tracking-button";
 import { getOrderDetail } from "@/modules/orders/service";
 import { reviewPaymentAction } from "@/modules/payments/actions";
 import { ManualPaymentForm } from "@/modules/payments/components/manual-payment-form";
-import {
-  countPendingPayments,
-  listPaymentsForOrder,
-} from "@/modules/payments/service";
+import { listPaymentsForOrder } from "@/modules/payments/service";
 import { computePaymentSummary } from "@/modules/payments/summary";
-import { countPendingReviews } from "@/modules/reviews/service";
 import { getBusinessSettings } from "@/modules/settings/service";
+import { EvidenceGallery } from "@/modules/technicians/components/evidence-gallery";
+import {
+  listActiveTechnicians,
+  listEvidenceForOrder,
+} from "@/modules/technicians/service";
 
 export const dynamic = "force-dynamic";
 
@@ -63,20 +66,32 @@ export default async function AdminOrdenDetallePage({
     redirect("/admin/ordenes");
   }
 
-  const [detail, pendingReviews, pendingPayments, orderPayments, business] =
+  const [detail, navCounts, orderPayments, business, technicians, evidence] =
     await Promise.all([
       getOrderDetail({ orderId }),
-      countPendingReviews(),
-      countPendingPayments(),
+      getAdminNavCounts(),
       listPaymentsForOrder(orderId),
       getBusinessSettings(),
+      listActiveTechnicians(),
+      listEvidenceForOrder(orderId),
     ]);
 
   if (!detail) {
     notFound();
   }
 
-  const { order, serviceName, customer, items, history } = detail;
+  const { order, serviceName, technicianName, customer, items, history } = detail;
+  const technicianOptions = technicians.map((t) => ({ id: t.id, name: t.name }));
+  if (
+    order.technicianId &&
+    technicianName &&
+    !technicianOptions.some((t) => t.id === order.technicianId)
+  ) {
+    technicianOptions.push({
+      id: order.technicianId,
+      name: `${technicianName} (no disponible)`,
+    });
+  }
   const phoneDigits = sanitizePhoneDigits(customer.phone);
   const hasCoords = order.lat !== null && order.lng !== null;
   const paymentSummary = computePaymentSummary({
@@ -94,11 +109,7 @@ export default async function AdminOrdenDetallePage({
 
   return (
     <div className="min-h-screen bg-[#09090b]">
-      <AdminNav
-        active="orders"
-        pendingReviews={pendingReviews}
-        pendingPayments={pendingPayments}
-      />
+      <AdminNav active="orders" {...navCounts} />
 
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -119,6 +130,7 @@ export default async function AdminOrdenDetallePage({
               {formatDateTime(order.createdAt)}
               {order.distanceKm ? ` · ${order.distanceKm} km` : ""}
               {order.couponCode ? ` · Cupón ${order.couponCode}` : ""}
+              {technicianName ? ` · Técnico: ${technicianName}` : ""}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -199,6 +211,55 @@ export default async function AdminOrdenDetallePage({
                 )}
               </div>
             </section>
+
+            {order.requiresInvoice && (
+              <section className="space-y-2 rounded-xl border border-blue-900/70 bg-blue-950/20 p-5 text-xs">
+                <h2 className="flex items-center gap-1.5 border-b border-blue-900/50 pb-2 text-xs font-extrabold uppercase tracking-wider text-blue-300">
+                  <FileText className="h-3.5 w-3.5" />
+                  Factura CFDI solicitada
+                </h2>
+                {customer.rfc ? (
+                  <dl className="grid grid-cols-1 gap-1.5 text-[11px] sm:grid-cols-2">
+                    <div>
+                      <dt className="text-zinc-500">Razón social</dt>
+                      <dd className="font-semibold text-white">
+                        {customer.companyName || customer.name}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-zinc-500">RFC</dt>
+                      <dd className="font-mono font-bold text-white">
+                        {customer.rfc}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-zinc-500">Régimen fiscal</dt>
+                      <dd className="text-zinc-200">
+                        {customer.fiscalRegime || "Por confirmar"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-zinc-500">Uso CFDI / CP</dt>
+                      <dd className="font-mono text-zinc-200">
+                        {customer.cfdiUse || "—"} · CP{" "}
+                        {customer.fiscalZipCode || "—"}
+                      </dd>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <dt className="text-zinc-500">Correo factura</dt>
+                      <dd className="text-zinc-200">
+                        {customer.billingEmail || customer.email}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : (
+                  <p className="text-amber-200">
+                    El cliente marcó que requiere factura, pero aún no ha
+                    capturado su RFC en su perfil.
+                  </p>
+                )}
+              </section>
+            )}
 
             {/* Technical specs (previously missing in PHP admin_editar!) */}
             <section className="space-y-3 rounded-xl border border-[#27272a] bg-[#121215] p-5">
@@ -286,12 +347,14 @@ export default async function AdminOrdenDetallePage({
                 status: order.status,
                 scheduledDate: order.scheduledDate,
                 scheduledSlot: order.scheduledSlot,
+                technicianId: order.technicianId,
                 productsSubtotalMxn: order.productsSubtotalMxn,
                 serviceSubtotalMxn: order.serviceSubtotalMxn,
                 extrasSubtotalMxn: order.extrasSubtotalMxn,
                 discountMxn: order.discountMxn,
                 internalNotes: order.internalNotes,
               }}
+              technicians={technicianOptions}
             />
 
             {/* Admin payments section */}
@@ -384,6 +447,23 @@ export default async function AdminOrdenDetallePage({
                 orderId={order.id}
                 suggestedAmount={paymentSummary.remainingMxn}
               />
+            </section>
+
+            {/* Field evidence & signature */}
+            <section className="space-y-3 rounded-xl border border-[#27272a] bg-[#121215] p-5">
+              <div className="flex items-center justify-between border-b border-[#27272a] pb-2">
+                <h2 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-zinc-400">
+                  <HardHat className="h-3.5 w-3.5 text-[#dc2626]" />
+                  Evidencias y firma ({evidence.length})
+                </h2>
+                <Link
+                  href={`/tecnico/ordenes/${order.id}`}
+                  className="text-[11px] font-bold text-red-400 hover:underline"
+                >
+                  Subir en vista campo →
+                </Link>
+              </div>
+              <EvidenceGallery items={evidence} />
             </section>
 
             {history.length > 0 && (

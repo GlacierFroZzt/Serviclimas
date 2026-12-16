@@ -121,3 +121,10 @@ export function buildAdminStatusWhatsAppUrl(params: {
     lines.join("\n")
   );
 }
+
+export function buildCustomerDirectWhatsAppUrl(
+  customerPhone: string,
+  text: string
+): string {
+  return buildDirectWhatsAppUrl(normalizeMexicoPhone(customerPhone), text);
+}

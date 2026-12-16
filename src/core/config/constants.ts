@@ -143,3 +143,58 @@ export const FAULT_SYMPTOMS = [
   "Mal olor al encender",
   "Otro (especificar en notas)",
 ] as const;
+
+export const EVIDENCE_KINDS = ["before", "after", "signature"] as const;
+export type EvidenceKind = (typeof EVIDENCE_KINDS)[number];
+
+export const EVIDENCE_KIND_LABELS: Record<EvidenceKind, string> = {
+  before: "Antes",
+  after: "Después",
+  signature: "Firma de conformidad",
+};
+
+export const REMINDER_KINDS = [
+  "appointment_24h",
+  "maintenance_15d",
+  "review_24h",
+] as const;
+export type ReminderKind = (typeof REMINDER_KINDS)[number];
+
+export const REMINDER_KIND_META: Record<
+  ReminderKind,
+  { label: string; badgeClass: string }
+> = {
+  appointment_24h: {
+    label: "Cita mañana (24h)",
+    badgeClass: "bg-indigo-950/70 text-indigo-300 border-indigo-800/80",
+  },
+  maintenance_15d: {
+    label: "Mantenimiento próximo",
+    badgeClass: "bg-cyan-950/70 text-cyan-300 border-cyan-800/80",
+  },
+  review_24h: {
+    label: "Solicitar reseña",
+    badgeClass: "bg-amber-950/70 text-amber-300 border-amber-800/80",
+  },
+};
+
+export const REMINDER_STATUSES = ["pending", "sent", "dismissed"] as const;
+export type ReminderStatus = (typeof REMINDER_STATUSES)[number];
+
+export const SAT_FISCAL_REGIMES = [
+  { code: "601", label: "601 — General de Ley Personas Morales" },
+  { code: "605", label: "605 — Sueldos y Salarios" },
+  { code: "606", label: "606 — Arrendamiento" },
+  { code: "612", label: "612 — Personas Físicas con Actividades Empresariales" },
+  { code: "621", label: "621 — Incorporación Fiscal" },
+  { code: "625", label: "625 — Plataformas Tecnológicas" },
+  { code: "626", label: "626 — Régimen Simplificado de Confianza (RESICO)" },
+] as const;
+
+export const SAT_CFDI_USES = [
+  { code: "G03", label: "G03 — Gastos en general" },
+  { code: "G01", label: "G01 — Adquisición de mercancías" },
+  { code: "I08", label: "I08 — Otra maquinaria y equipo" },
+  { code: "S01", label: "S01 — Sin efectos fiscales" },
+  { code: "CP01", label: "CP01 — Pagos" },
+] as const;

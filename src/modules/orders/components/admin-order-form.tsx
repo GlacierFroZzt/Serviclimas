@@ -22,17 +22,19 @@ interface AdminOrderFormProps {
     status: OrderStatus;
     scheduledDate: string | null;
     scheduledSlot: ScheduledSlot | null;
+    technicianId: string | null;
     productsSubtotalMxn: string;
     serviceSubtotalMxn: string;
     extrasSubtotalMxn: string;
     discountMxn: string;
     internalNotes: string | null;
   };
+  technicians: Array<{ id: string; name: string }>;
 }
 
 const initialState: OrderActionState = { status: "idle" };
 
-export function AdminOrderForm({ order }: AdminOrderFormProps) {
+export function AdminOrderForm({ order, technicians }: AdminOrderFormProps) {
   const [serviceVal, setServiceVal] = useState(
     String(toMoneyNumber(order.serviceSubtotalMxn))
   );
@@ -128,6 +130,25 @@ export function AdminOrderForm({ order }: AdminOrderFormProps) {
             ))}
           </select>
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="admin-tech" className="label-formulario mb-1.5">
+          Técnico / cuadrilla asignada
+        </label>
+        <select
+          id="admin-tech"
+          name="technicianId"
+          defaultValue={order.technicianId ?? ""}
+          className="input-oscuro w-full text-sm"
+        >
+          <option value="">Sin asignar</option>
+          {technicians.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
